@@ -105,3 +105,14 @@
 .wt-marker{position:absolute;top:-15px;bottom:0;width:0;border-left:2px solid;transform:translateX(-1px)}
 .wt-marker small{position:absolute;top:-4px;left:4px;font-size:11px;line-height:1.2}
 .wt-marker[data-part=end] small{left:auto;right:4px}
+.wt-pairs{justify-content:center}
+.wt-pair-labels{display:grid;gap:6px}
+.wt-pair-labels .wt-label{display:grid;align-items:center;height:46px}
+.wt-pair-labels [data-small=true]{height:28px}
+.wt-pairs .wt-cells{flex-basis:calc(var(--columns) * 84px)}
+.wt-pair{display:grid;gap:6px;padding:5px;min-width:0}
+.wt-pair .wt-cell{height:46px}
+.wt-pair .wt-cell[data-small=true]{justify-self:center;width:30px;min-height:0;height:28px;font-size:13px;color:var(--wt-dim)}
+.wt-pair[data-state=dim]{opacity:.5}
+.wt-pair[data-state=active] .wt-cell{border-color:var(--wt-active-border);color:var(--wt-text)}
+.wt-pair-frame{position:absolute;inset-block:0;width:calc((100% - (var(--columns) - 1) * var(--wt-gap)) / var(--columns));border:1.5px solid var(--wt-active-border);border-radius:11px;background:#e5d97a1c;box-shadow:0 0 16px #e5d97a38;pointer-events:none}
