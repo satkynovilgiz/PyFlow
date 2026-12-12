@@ -21,7 +21,10 @@ class ValidationPaths(unittest.TestCase):
             output.write_text("keep accepted", encoding="utf-8")
             rejected.write_text("keep rejected", encoding="utf-8")
             symlink = root / "alias.jsonl"
-            symlink.symlink_to(source)
+            try:
+                symlink.symlink_to(source)
+            except OSError:
+                self.skipTest("Creating symlinks needs extra privileges on Windows")
             hardlink = root / "copy.jsonl"
             os.link(source, hardlink)
             files = (source, output, rejected, symlink, hardlink)
