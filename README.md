@@ -1,6 +1,6 @@
-# Python in Plain Sight
+# PyFlow
 
-A personal Python study website built with Next.js App Router and TypeScript. The English and Russian lessons, reference notes, and guided projects are bundled with the site.
+PyFlow (formerly Python in Plain Sight) is a personal Python study website built with Next.js App Router and TypeScript. The English and Russian lessons, reference notes, and guided projects are bundled with the site.
 
 ## Run locally
 

@@ -1,7 +1,7 @@
 {
-  "name": "python-in-plain-sight",
+  "name": "pyflow",
   "version": "1.0.0",
-  "description": "A practical Python course built with Next.js",
+  "description": "Learn Python by watching it run",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
