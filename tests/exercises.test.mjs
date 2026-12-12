@@ -12,6 +12,10 @@ function grade(source, tests) {
   return JSON.parse(run.stdout);
 }
 
+test('every walkthrough has exercises', () => {
+  assert.deepEqual(Object.keys(exercises).sort(), walkthroughs.map(item => item.id).sort());
+});
+
 for (const [id, items] of Object.entries(exercises)) {
   test(`${id} exercises accept the solution and reject the starter`, () => {
     assert(walkthroughs.some(item => item.id === id), 'unknown walkthrough ' + id);

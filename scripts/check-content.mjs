@@ -13,6 +13,7 @@ import { stages } from '../content/stages.ts';
 import { deeper } from '../content/deeper.ts';
 import { walkthroughs } from '../content/walkthroughs.ts';
 import { extraNotes, noteCards } from '../content/note-cards.ts';
+import { exercises } from '../content/exercises.ts';
 import { tracebacks } from '../content/tracebacks.ts';
 
 const errors = [];
@@ -144,6 +145,11 @@ for (const entry of walkthroughs) {
   });
 }
 
+for (const entry of walkthroughs) require(Object.hasOwn(exercises, entry.id), 'exercises ' + entry.id, 'missing entry');
+for (const [id, items] of Object.entries(exercises)) {
+  require(walkthroughs.some(entry => entry.id === id), 'exercises ' + id, 'unknown walkthrough');
+  for (const item of items) for (const key of ['title', 'prompt', 'hint']) bilingual(item[key], `exercise ${id}/${item.id}.${key}`);
+}
 const extraNoteIds = new Set(extraNotes.map(entry => entry.id));
 for (const entry of extraNotes) {
   require(!lessonIds.has(entry.id), 'note page ' + entry.id, 'shares an ID with a lesson');
@@ -173,5 +179,5 @@ if (errors.length) {
   for (const error of errors) console.error(error);
   process.exitCode = 1;
 } else {
-  console.log(`Checked ${lessons.length} bilingual lessons, ${projects.length} projects, ${videos.length} videos, ${walkthroughs.length} code walkthroughs, ${Object.values(noteCards).flat().length} note cards and ${tracebacks.length} traceback entries.`);
+  console.log(`Checked ${lessons.length} bilingual lessons, ${projects.length} projects, ${videos.length} videos, ${walkthroughs.length} code walkthroughs, ${Object.values(noteCards).flat().length} note cards, ${Object.values(exercises).flat().length} exercises and ${tracebacks.length} traceback entries.`);
 }
