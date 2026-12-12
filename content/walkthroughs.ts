@@ -5,10 +5,11 @@ import { fstrings } from './walkthroughs/fstrings.ts';
 import { dicts } from './walkthroughs/dicts.ts';
 import { unpacking } from './walkthroughs/unpacking.ts';
 import { sorting } from './walkthroughs/sorting.ts';
+import { anyAll } from './walkthroughs/any-all.ts';
 import type { Walkthrough } from './walkthroughs/types.ts';
 
 export type { Cell, CellState, Frame, Marker, SceneItem, Text, Walkthrough } from './walkthroughs/types.ts';
 
-export const walkthroughs: Walkthrough[] = [comprehension, slicing, pairs, fstrings, dicts, unpacking, sorting];
+export const walkthroughs: Walkthrough[] = [comprehension, slicing, pairs, fstrings, dicts, unpacking, sorting, anyAll];
 
 export const walkthroughsFor = (lesson: string) => walkthroughs.filter(item => item.lesson === lesson);
