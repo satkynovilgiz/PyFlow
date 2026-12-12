@@ -115,3 +115,8 @@
 .wt-pair[data-state=dim]{opacity:.5}
 .wt-pair[data-state=active] .wt-cell{border-color:var(--wt-active-border);color:var(--wt-text)}
 .wt-pair-frame{position:absolute;inset-block:0;width:calc((100% - (var(--columns) - 1) * var(--wt-gap)) / var(--columns));border:1.5px solid var(--wt-active-border);border-radius:11px;background:#e5d97a1c;box-shadow:0 0 16px #e5d97a38;pointer-events:none}
+.trace-note{margin:8px 0 0;color:var(--muted);font-size:.88rem}
+.trace-result{margin-top:14px;scroll-margin-top:90px}
+.trace-result .wt-scene{min-height:230px;max-height:440px;overflow:hidden auto}
+.editor-bar button{white-space:nowrap}
+@media(max-width:559px){.editor-file{position:absolute;clip-path:inset(50%);width:1px;overflow:hidden}}

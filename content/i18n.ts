@@ -52,6 +52,8 @@ export const ruInterface: Record<string, string> = {
   'Replace one calculation per expense with a running total.': 'Вместо отдельных вычислений накапливайте общую сумму в цикле.',
   'Read the expenses from a file so you can change the inputs independently.': 'Читайте расходы из файла и меняйте входные данные отдельно от программы.',
   'Check that repeat categories and empty input produce the right totals.': 'Проверьте повторяющиеся категории и пустые данные.',
+  'Step through': 'По шагам',
+  'Step through is off for programs that use NumPy, pandas or SQLite. Tracing them is too slow.': 'Режим «По шагам» отключён для программ с NumPy, pandas и SQLite: он работал бы слишком медленно.',
   'Reset': 'Сбросить', 'Stop': 'Остановить', 'Run': 'Запустить', 'Python code': 'Код Python', 'Output': 'Вывод',
   'Run the code to see its output.': 'Запустите код, чтобы увидеть результат.',
   'Running Python…': 'Python выполняет код…', 'Loading Python…': 'Загрузка Python…',

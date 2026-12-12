@@ -61,5 +61,5 @@ def trace_code(src, stdin_lines, max_steps=800):
     finally:
         sys.settrace(None)
         sys.stdout, sys.stdin = old_out, old_in
-    steps.append({"line": None, "func": "<module>", "vars": _vars(names), "stdout": printed(), "end": True})
+    steps.append({"line": None, "func": "<module>", "vars": _vars(names), "stdout": buffer.getvalue(), "end": True})
     return json.dumps({"steps": steps, "error": error, "limit": limit})
