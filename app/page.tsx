@@ -114,6 +114,7 @@ export default function Home() {
   const project = page === 'project' ? projectList.find(p => p.id === id) : undefined;
   const traceback = page === 'notes' && id === 'error' ? tracebacks.find(entry => entry.id === part) : undefined;
   const note = page === 'notes' && id ? lessons.find(l => l.id === id) : undefined;
+  const extraNote = page === 'notes' ? extraNotes.find(item => item.id === id) : undefined;
   const video = videoList.find(v => v.lesson === lesson?.id);
   const expenseStep = lesson ? expenseRoute.find(step => step.id === lesson.id) : undefined;
   const stageLessons = lesson ? stages.find(item => item.lessons.includes(lesson.id))?.lessons : undefined;
@@ -251,6 +252,10 @@ export default function Home() {
   const findTracebacks = (words: string) => tracebacks.filter(entry => matches([entry.id, entry.error, entry.aliases, entry.en, entry.ru].join(' '), words));
   const searchErrors = findTracebacks(query);
   const noteErrors = findTracebacks(noteQuery);
+  const findExtraNotes = (words: string) => extraNotes.filter(entry => matches([entry.title.en, entry.title.ru, entry.goal.en, entry.goal.ru, entry.aliases,
+    ...noteCards[entry.id].flatMap(card => [card.title.en, card.title.ru])].join(' '), words));
+  const searchExtraNotes = findExtraNotes(query);
+  const matchingExtraNotes = findExtraNotes(noteQuery);
   const matchingNotes = lessons.filter((l, index) => matches(lessonText(l, index), noteQuery));
   const searchProjects = projectList.filter((p, index) => matches([projects[index], translatedProjects[index]].flatMap(item => [item.title, item.summary, ...item.steps.flat()]).join(' '), query));
   const searchVideos = videoList.filter(v => matches([v.title, 'David J Malan Harvard', v.level, t(v.level), lessons.find(l => l.id === v.lesson)?.topic].join(' '), query));
@@ -387,6 +392,12 @@ export default function Home() {
           <div id="note-editor">{note.terminal ? <pre>{note.example}</pre> : editor(note)}</div>
           <p><strong>{t('Common mistake.')}</strong> {note.mistake}</p><a href={lookup(note.id)}>{t('Read the lesson')}</a>
           <h2>{t('Personal note')}</h2>{personal('note:' + note.id)}
+        </NotebookPage></> : extraNote ? <><a href="#notes">{t('All notes')}</a>
+        <NotebookPage key={extraNote.id} number={extraNotes.indexOf(extraNote) + 1} title={extraNote.title[language]} goal={extraNote.goal[language]} cards={noteCards[extraNote.id]} language={language}
+          onTry={code => tryCard('cards:' + extraNote.id, code)}>
+          <div id="note-editor"><Playground language={language} initial={noteCards[extraNote.id][0].code} code={study.drafts['cards:' + extraNote.id] ?? noteCards[extraNote.id][0].code}
+            update={code => save({ drafts: { ...current.current.drafts, ['cards:' + extraNote.id]: code } })} /></div>
+          <h2>{t('Personal note')}</h2>{personal('note:' + extraNote.id)}
         </NotebookPage></> : <>
         <h1>{t('Notes')}</h1><p className="lede">{t('Look up a Python concept or a question you remember asking.')}</p>
         {practiceShelf.length > 0 && <section className="practice-shelf" aria-labelledby="practice-shelf-heading">
@@ -398,11 +409,13 @@ export default function Home() {
           </article>)}
         </section>}
         <label className="input-label">{t('Search notebook')}<input value={noteQuery} onChange={e => setNoteQuery(e.target.value)} placeholder={t('combine list into text')} /></label>
+        {matchingExtraNotes.length > 0 && <div className="note-shelf">{matchingExtraNotes.map(entry => <a key={entry.id} className="desk-card" href={notebookURL(entry.id)}>
+          <h2>{entry.title[language]}</h2><p>{entry.goal[language]}</p></a>)}</div>}
         {matchingNotes.map(l => <article className="list-item" key={l.id}><h2><a href={notebookURL(l.id)}>{l.topic}</a></h2><p>{l.goal}</p></article>)}
         {noteErrors.length > 0 && <section><h2>{t('Traceback notebook')}</h2>{noteErrors.map(entry =>
           <article className="list-item" key={entry.id}><h3><a href={errorURL(entry.id)}>{entry.id}</a></h3><p>{entry[language]}</p></article>
         )}</section>}
-        {!matchingNotes.length && !noteErrors.length && <p>{t('No notes match that search.')}</p>}
+        {!matchingNotes.length && !noteErrors.length && !matchingExtraNotes.length && <p>{t('No notes match that search.')}</p>}
       </>}
     </main>}
 
@@ -451,9 +464,10 @@ export default function Home() {
         }
       }} /><button aria-label={t('Close search')} onClick={() => setSearch(false)}><X size={19} /></button></div>
       <div className="search-results">{searchErrors.map(entry => <div key={entry.id}><a href={errorURL(entry.id)} onClick={() => setSearch(false)}>{entry.id}</a></div>)}{searchLessons.map(l => <div key={l.id}><a href={lookup(l.id)} onClick={() => setSearch(false)}>{l.title}</a><a href={notebookURL(l.id)} onClick={() => setSearch(false)}>{t('Notes')} · {l.topic}</a></div>)}
+      {searchExtraNotes.map(entry => <div key={entry.id}><a href={notebookURL(entry.id)} onClick={() => setSearch(false)}>{t('Notes')} · {entry.title[language]}</a></div>)}
       {searchProjects.map(p => <div key={p.id}><a href={'#project/' + p.id} onClick={() => setSearch(false)}>{p.title}</a></div>)}
       {searchVideos.map(v => <div key={v.code}><a href={lessonURL(v.lesson, 'watch') + '/lookup'} onClick={() => setSearch(false)}>{v.title}</a></div>)}
-      {!searchLessons.length && !searchProjects.length && !searchVideos.length && !searchErrors.length && <p>{t('No matches found.')}</p>}</div>
+      {!searchLessons.length && !searchProjects.length && !searchVideos.length && !searchErrors.length && !searchExtraNotes.length && <p>{t('No matches found.')}</p>}</div>
     </dialog>
   </>;
 }

@@ -33,3 +33,7 @@
   .note-boxes{grid-template-columns:minmax(0,1fr)}
   .note-card{padding:12px 12px 8px}
 }
+.note-shelf{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:6px 0 10px}
+.note-shelf .desk-card{padding:14px 16px;border:1.5px dashed #9fb7d9;border-left:3px solid #3b5ba5;background:#fdf8ec}
+.note-shelf .desk-card h2{margin:0 0 4px}
+.note-shelf .desk-card p{margin:0;font-size:.9rem}
