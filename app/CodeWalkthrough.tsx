@@ -94,8 +94,19 @@ export function CodeWalkthrough({ walkthrough, language }: { walkthrough: Walkth
     if (!playing && index === last) setIndex(0);
     setPlaying(!playing);
   }
+  function shortcuts(event: KeyboardEvent<HTMLElement>) {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.target instanceof HTMLInputElement) return;
+    if (event.key === 'ArrowLeft') go(index - 1);
+    else if (event.key === 'ArrowRight') go(index + 1);
+    // Space on a focused button should press that button.
+    else if (event.key === ' ' && event.target === event.currentTarget) togglePlay();
+    else return;
+    event.preventDefault();
+  }
 
-  return <section className="walkthrough" ref={panel} aria-label={(ru ? 'Код по шагам: ' : 'Step-by-step code: ') + walkthrough.file}>
+  return <section className="walkthrough" ref={panel} tabIndex={0} onKeyDown={shortcuts}
+    aria-label={(ru ? 'Код по шагам: ' : 'Step-by-step code: ') + walkthrough.file}
+    aria-description={ru ? 'Стрелки влево и вправо меняют шаг, пробел запускает и останавливает показ.' : 'Left and right arrows change the step. Space plays or pauses.'}>
     <header className="wt-header">
       <span className="wt-file"><i aria-hidden="true" />{walkthrough.file}</span>
       <span className="wt-topic">{walkthrough.topic[language]}</span>
