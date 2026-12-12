@@ -2,8 +2,11 @@ import type { CSSProperties } from 'react';
 import type { Cell, SceneItem } from '../content/walkthroughs/types';
 import type { Language } from '../content/i18n';
 
-type Columns = CSSProperties & { '--columns': number };
-const columns = (count: number): Columns => ({ '--columns': count });
+type Columns = CSSProperties & { '--columns': number; '--cell': string };
+// Cells in a row share one width that fits the longest value.
+const columns = (values: string[], smallest = 54): Columns => ({
+  '--columns': Math.max(values.length, 1), '--cell': Math.max(smallest, ...values.map(value => value.length * 11 + 16)) + 'px',
+});
 
 function SliceTitle({ code, legend }: { code: string; legend?: boolean }) {
   const slice = code.match(/^(\w+\[)([^:\]]*)(?:(:)([^:\]]*))?(?:(:)([^\]]*))?(\])$/);
@@ -26,7 +29,7 @@ function Item({ item, language }: { item: SceneItem; language: Language }) {
     case 'title': return <SliceTitle code={item.code} legend={item.legend} />;
     case 'row': return <div className="wt-row">
       {item.label && <span className="wt-label">{item.label}</span>}
-      <div className="wt-cells" style={columns(Math.max(item.cells.length, 1))}>
+      <div className="wt-cells" style={columns(item.cells.map(cell => cell.value))}>
         {item.cells.map((cell, index) => <CellBox key={cell.id ?? index} cell={cell} />)}
         {!item.cells.length && <span className="wt-empty">{language === 'ru' ? 'пусто' : 'empty'}</span>}
         {item.markers?.map(marker => <span key={marker.color} className="wt-marker" data-part={marker.color}
@@ -39,7 +42,7 @@ function Item({ item, language }: { item: SceneItem; language: Language }) {
       const count = item.rows[0].values.length;
       return <div className="wt-pairs">
         <div className="wt-pair-labels" aria-hidden="true">{item.rows.map((row, index) => <span key={index} className="wt-label" data-small={row.small}>{row.label}</span>)}</div>
-        <div className="wt-cells" style={columns(count)}>
+        <div className="wt-cells" style={{ ...columns(item.rows.flatMap(row => row.values), 84), '--columns': count } as Columns}>
           {item.rows[0].values.map((_, column) => <span key={column} className="wt-pair" data-state={column === item.active ? 'active' : column < (item.done ?? 0) ? 'dim' : 'idle'}>
             {item.rows.map((row, index) => <code key={index} className="wt-cell" data-small={row.small}>{row.values[column]}</code>)}
           </span>)}
