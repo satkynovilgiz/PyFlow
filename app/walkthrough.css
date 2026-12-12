@@ -75,3 +75,10 @@
   .wt-code li{font-size:13px}
 }
 .walkthrough .wt-play{min-width:98px;background:var(--wt-badge-bg);border-color:var(--wt-badge-border);color:var(--wt-badge)}
+.wt-speed{display:flex;gap:2px}
+.wt-controls .wt-speed button{padding:6px 7px;border-color:transparent;background:none;color:var(--wt-dim)}
+.wt-controls .wt-speed button[aria-pressed=true]{background:var(--wt-cell);border-color:var(--wt-cell-border);color:var(--wt-text)}
+.wt-scrubber{appearance:none;display:block;width:100%;height:20px;margin:0;padding:0;border:0;border-radius:0;cursor:pointer;
+  background:linear-gradient(to right,var(--wt-active-border) var(--progress),var(--wt-cell-border) var(--progress)) center/100% 3px no-repeat}
+.wt-scrubber::-webkit-slider-thumb{appearance:none;width:13px;height:13px;border:0;border-radius:50%;background:var(--wt-active-border)}
+.wt-scrubber::-moz-range-thumb{width:13px;height:13px;border:0;border-radius:50%;background:var(--wt-active-border)}

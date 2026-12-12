@@ -110,11 +110,17 @@ export function CodeWalkthrough({ walkthrough, language }: { walkthrough: Walkth
           <p aria-live="polite" data-error={frame.error}>{frame.caption[language]}</p></div>
       </div>
     </div>
+    <input className="wt-scrubber" type="range" min={0} max={last} step={1} value={index}
+      aria-label={ru ? 'Шаг' : 'Step'} aria-valuetext={ru ? `Шаг ${index + 1} из ${frames.length}` : `Step ${index + 1} of ${frames.length}`}
+      style={{ '--progress': (last ? index / last * 100 : 100) + '%' } as CSSProperties}
+      onChange={event => go(Number(event.target.value))} />
     <div className="wt-controls">
       <button type="button" aria-label={ru ? 'Сначала' : 'Restart'} title={ru ? 'Сначала' : 'Restart'} onClick={() => go(0)}><SkipBack size={16} aria-hidden="true" /></button>
       <button type="button" disabled={index === 0} onClick={() => go(index - 1)}><ChevronLeft size={17} aria-hidden="true" />{ru ? 'Назад' : 'Previous'}</button>
       <button type="button" className="wt-play" onClick={togglePlay}>{playing ? <Pause size={15} aria-hidden="true" /> : <Play size={15} aria-hidden="true" />}{playing ? (ru ? 'Пауза' : 'Pause') : (ru ? 'Смотреть' : 'Play')}</button>
       <button type="button" disabled={index === last} onClick={() => go(index + 1)}>{ru ? 'Вперёд' : 'Next'}<ChevronRight size={17} aria-hidden="true" /></button>
+      <span className="wt-speed" role="group" aria-label={ru ? 'Скорость' : 'Speed'}>{speeds.map(value =>
+        <button key={value} type="button" aria-pressed={speed === value} onClick={() => setSpeed(value)}>{value}×</button>)}</span>
       <span className="wt-count">{index + 1} / {frames.length}</span>
     </div>
   </section>;
