@@ -53,7 +53,11 @@ function CardPages({ cards, language, onTry }: { cards: NoteCard[]; language: La
   }, [page]);
   function turn(next: number) {
     const element = strip.current;
-    element?.scrollTo({ left: next * element.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+    if (!element) return;
+    // The dots sit below the cards, so bring the top of the new page back into view.
+    const top = element.getBoundingClientRect().top - parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop);
+    if (top < 0) window.scrollBy({ top, behavior: 'instant' });
+    element.scrollTo({ left: next * element.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
   }
   return <section aria-label={ru ? 'Примеры' : 'Examples'}>
     <div className="note-pages" ref={strip} style={{ height }} onScroll={event => setPage(Math.round(event.currentTarget.scrollLeft / event.currentTarget.clientWidth))}>
