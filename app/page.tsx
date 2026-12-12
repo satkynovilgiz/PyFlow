@@ -28,6 +28,7 @@ import { IndexPicture } from './IndexPicture';
 import { NotebookPage } from './NotebookPage';
 import { extraNotes, noteCards } from '../content/note-cards';
 import { CodeWalkthrough } from './CodeWalkthrough';
+import { WatchGrid, WatchHero } from './WatchGrid';
 import { WatchPage } from './WatchPage';
 import { PracticePage } from './PracticePage';
 import { exercises } from '../content/exercises';
@@ -259,6 +260,7 @@ export default function Home() {
   const noteErrors = findTracebacks(noteQuery);
   const findExtraNotes = (words: string) => extraNotes.filter(entry => matches([entry.title.en, entry.title.ru, entry.goal.en, entry.goal.ru, entry.aliases,
     ...noteCards[entry.id].flatMap(card => [card.title.en, card.title.ru])].join(' '), words));
+  const searchWatch = walkthroughs.filter(item => matches([item.title.en, item.title.ru, item.summary.en, item.summary.ru, item.topic.en, item.file].join(' '), query));
   const searchExtraNotes = findExtraNotes(query);
   const matchingExtraNotes = findExtraNotes(noteQuery);
   const matchingNotes = lessons.filter((l, index) => matches(lessonText(l, index), noteQuery));
@@ -282,7 +284,8 @@ export default function Home() {
     </div></header>
 
     {!page && <main className="container">
-      <div className="desk-heading"><h1>{t('Study desk')}</h1></div>
+      <WatchHero language={language} solved={study.solved ?? []} />
+      <div className="desk-heading"><h2>{t('Study desk')}</h2></div>
       <section className="study-session">
         <p className="eyebrow">{t(last ? 'Pick up where you left off' : 'Getting started')}</p>
         <h2>{last?.title ?? t('Write your first Python script')}</h2>
@@ -293,6 +296,7 @@ export default function Home() {
         <h2 id="path-title">{t('Learning path')}</h2>
         <ol>{stages.map(item => <li key={item.id}><a href={'#learn/' + item.id}>{item[language].title}<ChevronRight size={17} aria-hidden="true" /></a></li>)}</ol>
       </section>
+      <WatchGrid language={language} solved={study.solved ?? []} />
     </main>}
 
     {page === 'learn' && <main className="container inner-page narrow">
@@ -481,10 +485,11 @@ export default function Home() {
         }
       }} /><button aria-label={t('Close search')} onClick={() => setSearch(false)}><X size={19} /></button></div>
       <div className="search-results">{searchErrors.map(entry => <div key={entry.id}><a href={errorURL(entry.id)} onClick={() => setSearch(false)}>{entry.id}</a></div>)}{searchLessons.map(l => <div key={l.id}><a href={lookup(l.id)} onClick={() => setSearch(false)}>{l.title}</a><a href={notebookURL(l.id)} onClick={() => setSearch(false)}>{t('Notes')} · {l.topic}</a></div>)}
+      {searchWatch.map(item => <div key={item.id}><a href={'#watch/' + item.id} onClick={() => setSearch(false)}>{language === 'ru' ? 'Смотреть по шагам' : 'Watch it run'} · {item.title[language]}</a></div>)}
       {searchExtraNotes.map(entry => <div key={entry.id}><a href={notebookURL(entry.id)} onClick={() => setSearch(false)}>{t('Notes')} · {entry.title[language]}</a></div>)}
       {searchProjects.map(p => <div key={p.id}><a href={'#project/' + p.id} onClick={() => setSearch(false)}>{p.title}</a></div>)}
       {searchVideos.map(v => <div key={v.code}><a href={lessonURL(v.lesson, 'watch') + '/lookup'} onClick={() => setSearch(false)}>{v.title}</a></div>)}
-      {!searchLessons.length && !searchProjects.length && !searchVideos.length && !searchErrors.length && !searchExtraNotes.length && <p>{t('No matches found.')}</p>}</div>
+      {!searchLessons.length && !searchProjects.length && !searchVideos.length && !searchErrors.length && !searchExtraNotes.length && !searchWatch.length && <p>{t('No matches found.')}</p>}</div>
     </dialog>
   </>;
 }
