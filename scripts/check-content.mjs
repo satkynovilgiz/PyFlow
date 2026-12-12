@@ -11,6 +11,7 @@ import { ruVideos } from '../content/ru-videos.ts';
 import { solutionNotes } from '../content/solution-notes.ts';
 import { stages } from '../content/stages.ts';
 import { deeper } from '../content/deeper.ts';
+import { walkthroughs } from '../content/walkthroughs.ts';
 import { tracebacks } from '../content/tracebacks.ts';
 
 const errors = [];
@@ -127,6 +128,20 @@ for (const entry of tracebacks) {
   text(entry.en, `traceback ${entry.id}.en`);
   text(entry.ru, `traceback ${entry.id}.ru`, true);
 }
+const bilingual = (value, field, russian = true) => { text(value?.en, field + '.en'); text(value?.ru, field + '.ru', russian); };
+require(new Set(walkthroughs.map(entry => entry.id)).size === walkthroughs.length, 'code walkthroughs', 'duplicate IDs');
+for (const entry of walkthroughs) {
+  const field = `code walkthrough ${entry.id}`;
+  const lines = entry.code.split('\n').length;
+  require(lessonIds.has(entry.lesson), field + '.lesson', `unknown lesson ${entry.lesson}`);
+  // Titles and topics may be plain Python, such as enumerate and zip.
+  for (const key of ['title', 'topic']) bilingual(entry[key], `${field}.${key}`, false);
+  bilingual(entry.summary, field + '.summary');
+  entry.frames.forEach((frame, index) => {
+    bilingual(frame.caption, `${field}.frames[${index}].caption`);
+    for (const line of [frame.line].flat()) require(line >= 1 && line <= lines, `${field}.frames[${index}].line`, `no line ${line}`);
+  });
+}
 
 const page = readFileSync(new URL('../app/page.tsx', import.meta.url), 'utf8');
 for (const match of page.matchAll(/href="(\/projects\/[^"]+)"/g)) download(match[1].slice(1), 'literal project download');
@@ -143,5 +158,5 @@ if (errors.length) {
   for (const error of errors) console.error(error);
   process.exitCode = 1;
 } else {
-  console.log(`Checked ${lessons.length} bilingual lessons, ${projects.length} projects, ${videos.length} videos and ${tracebacks.length} traceback entries.`);
+  console.log(`Checked ${lessons.length} bilingual lessons, ${projects.length} projects, ${videos.length} videos, ${walkthroughs.length} code walkthroughs and ${tracebacks.length} traceback entries.`);
 }
