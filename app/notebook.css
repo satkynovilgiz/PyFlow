@@ -37,3 +37,12 @@
 .note-shelf .desk-card{padding:14px 16px;border:1.5px dashed #9fb7d9;border-left:3px solid #3b5ba5;background:#fdf8ec}
 .note-shelf .desk-card h2{margin:0 0 4px}
 .note-shelf .desk-card p{margin:0;font-size:.9rem}
+.note-pages{display:flex;align-items:flex-start;overflow:auto hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.note-pages::-webkit-scrollbar{display:none}
+.note-sheet{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always}
+.note-dots{display:flex;align-items:center;justify-content:center;gap:2px}
+.note-dots button{display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;background:none;color:var(--nb-navy)}
+.note-dots button:disabled{cursor:default;opacity:.3}
+.note-dot::before{content:'';width:9px;height:9px;border-radius:50%;background:#b9c3d9}
+.note-dot[aria-current=page]::before{background:var(--nb-navy);transform:scale(1.25)}
+@media(prefers-reduced-motion:no-preference){.note-pages{transition:height .25s ease}}

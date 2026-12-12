@@ -36,6 +36,41 @@ function Card({ card, number, language, onTry }: { card: NoteCard; number: numbe
   </article>;
 }
 
+function CardPages({ cards, language, onTry }: { cards: NoteCard[]; language: Language; onTry: (code: string) => void }) {
+  const ru = language === 'ru';
+  const [page, setPage] = useState(0);
+  const [height, setHeight] = useState<number>();
+  const strip = useRef<HTMLDivElement>(null);
+  const count = Math.ceil(cards.length / cardsPerPage);
+
+  // Pages differ in height, so the strip follows the one on screen instead of leaving a gap.
+  useEffect(() => {
+    const current = strip.current?.children[page];
+    if (!(current instanceof HTMLElement)) return;
+    const observer = new ResizeObserver(() => setHeight(current.offsetHeight));
+    observer.observe(current);
+    return () => observer.disconnect();
+  }, [page]);
+  function turn(next: number) {
+    const element = strip.current;
+    element?.scrollTo({ left: next * element.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+  }
+  return <section aria-label={ru ? 'Примеры' : 'Examples'}>
+    <div className="note-pages" ref={strip} style={{ height }} onScroll={event => setPage(Math.round(event.currentTarget.scrollLeft / event.currentTarget.clientWidth))}>
+      {Array.from({ length: count }, (_, index) => <div className="note-sheet" key={index} role="group" inert={index !== page} aria-label={ru ? `Страница ${index + 1} из ${count}` : `Page ${index + 1} of ${count}`}>
+        {cards.slice(index * cardsPerPage, (index + 1) * cardsPerPage).map((card, i) =>
+          <Card key={card.title.en} card={card} number={index * cardsPerPage + i + 1} language={language} onTry={onTry} />)}
+      </div>)}
+    </div>
+    {count > 1 && <nav className="note-dots" aria-label={ru ? 'Страницы конспекта' : 'Note pages'}>
+      <button type="button" aria-label={ru ? 'Предыдущая страница' : 'Previous page'} disabled={page === 0} onClick={() => turn(page - 1)}><ChevronLeft size={18} aria-hidden="true" /></button>
+      {Array.from({ length: count }, (_, index) => <button key={index} type="button" className="note-dot" aria-current={index === page ? 'page' : undefined}
+        aria-label={ru ? `Страница ${index + 1}` : `Page ${index + 1}`} onClick={() => turn(index)} />)}
+      <button type="button" aria-label={ru ? 'Следующая страница' : 'Next page'} disabled={page === count - 1} onClick={() => turn(page + 1)}><ChevronRight size={18} aria-hidden="true" /></button>
+    </nav>}
+  </section>;
+}
+
 export function NotebookPage({ number, title, goal, cards, language, onTry, children }: {
   number: number; title: string; goal: string; cards: NoteCard[]; language: Language; onTry: (code: string) => void; children: ReactNode;
 }) {
@@ -44,7 +79,7 @@ export function NotebookPage({ number, title, goal, cards, language, onTry, chil
     <p className="notebook-header"><span>{ru ? 'Конспект по Python' : 'Python Handwritten Notes'}</span><span>PyFlow</span></p>
     <h1><span>{number}. {title}</span></h1>
     <p className="notebook-goal">{goal}</p>
-    {cards.map((card, index) => <Card key={card.title.en} card={card} number={index + 1} language={language} onTry={onTry} />)}
+    {cards.length > 0 && <CardPages cards={cards} language={language} onTry={onTry} />}
     <div className="notebook-rest">{children}</div>
   </div>;
 }
