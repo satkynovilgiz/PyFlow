@@ -7,10 +7,11 @@ import { unpacking } from './walkthroughs/unpacking.ts';
 import { sorting } from './walkthroughs/sorting.ts';
 import { anyAll } from './walkthroughs/any-all.ts';
 import { whileLoop } from './walkthroughs/while-loop.ts';
+import { returning } from './walkthroughs/returning.ts';
 import type { Walkthrough } from './walkthroughs/types.ts';
 
 export type { Cell, CellState, Frame, Marker, SceneItem, Text, Walkthrough } from './walkthroughs/types.ts';
 
-export const walkthroughs: Walkthrough[] = [comprehension, slicing, pairs, fstrings, dicts, unpacking, sorting, anyAll, whileLoop];
+export const walkthroughs: Walkthrough[] = [comprehension, slicing, pairs, fstrings, dicts, unpacking, sorting, anyAll, whileLoop, returning];
 
 export const walkthroughsFor = (lesson: string) => walkthroughs.filter(item => item.lesson === lesson);
