@@ -13,6 +13,6 @@ import type { Walkthrough } from './walkthroughs/types.ts';
 
 export type { Cell, CellState, Frame, Marker, SceneItem, Text, Walkthrough } from './walkthroughs/types.ts';
 
-export const walkthroughs: Walkthrough[] = [comprehension, slicing, pairs, fstrings, dicts, unpacking, sorting, anyAll, whileLoop, returning, defaults];
+export const walkthroughs: Walkthrough[] = [comprehension, slicing, pairs, dicts, unpacking, fstrings, sorting, anyAll, whileLoop, returning, defaults];
 
 export const walkthroughsFor = (lesson: string) => walkthroughs.filter(item => item.lesson === lesson);
