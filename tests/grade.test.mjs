@@ -4,7 +4,7 @@ import test from 'node:test';
 import { runPython } from './python.mjs';
 
 const helper = readFileSync(new URL('../public/python/grade.py', import.meta.url), 'utf8');
-export function grade(source, tests) {
+function grade(source, tests) {
   const run = runPython(`${helper}\nprint(grade_code(*json.loads(sys.argv[1])))`, [JSON.stringify([source, tests])]);
   assert.equal(run.status, 0, run.stderr);
   return JSON.parse(run.stdout);
