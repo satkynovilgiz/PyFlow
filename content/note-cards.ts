@@ -1,4 +1,5 @@
 import { patterns } from './notes/patterns.ts';
+import { variables, conditions, loops } from './notes/basics.ts';
 import type { NoteCard, Text } from './notes/types.ts';
 
 export type { NoteCard } from './notes/types.ts';
@@ -12,4 +13,5 @@ export const extraNotes: { id: string; title: Text; goal: Text; aliases: string 
 
 export const noteCards: Record<string, NoteCard[]> = {
   patterns,
+  variables, conditions, loops,
 };
