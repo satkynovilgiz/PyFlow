@@ -46,3 +46,11 @@
 .note-dot::before{content:'';width:9px;height:9px;border-radius:50%;background:#b9c3d9}
 .note-dot[aria-current=page]::before{background:var(--nb-navy);transform:scale(1.25)}
 @media(prefers-reduced-motion:no-preference){.note-pages{transition:height .25s ease}}
+@media print{
+  body:has(.notebook-page){background:none}
+  body:has(.notebook-page) :is(.header,.site-footer,.notebook-page~*,main>a),.note-actions,.note-dots,#note-editor,.notebook-rest .personal :is(button,small){display:none}
+  .notebook-page{margin:0;border:0;box-shadow:none;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  .note-pages{display:block;height:auto!important;overflow:visible}
+  .note-card{break-inside:avoid}
+  .inner-page:has(.notebook-page){width:100%;max-width:none;padding:0}
+}
