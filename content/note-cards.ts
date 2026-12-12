@@ -2,6 +2,7 @@ import { patterns } from './notes/patterns.ts';
 import { variables, conditions, loops } from './notes/basics.ts';
 import { strings, stringMethods, formatting, join } from './notes/strings.ts';
 import { collections, comprehensions, listMethods, lists } from './notes/collections.ts';
+import { classes, functions, iterators, validation } from './notes/programs.ts';
 import type { NoteCard, Text } from './notes/types.ts';
 
 export type { NoteCard } from './notes/types.ts';
@@ -24,4 +25,5 @@ export const noteCards: Record<string, NoteCard[]> = {
   variables, conditions, loops,
   strings, 'string-methods': stringMethods, formatting, join,
   lists, 'list-methods': listMethods, collections, comprehensions,
+  functions, validation, classes, iterators,
 };
