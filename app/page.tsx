@@ -28,6 +28,7 @@ import { IndexPicture } from './IndexPicture';
 import { NotebookPage } from './NotebookPage';
 import { extraNotes, noteCards } from '../content/note-cards';
 import { CodeWalkthrough } from './CodeWalkthrough';
+import { WatchPage } from './WatchPage';
 import { PracticePage } from './PracticePage';
 import { exercises } from '../content/exercises';
 import { walkthroughs, walkthroughsFor } from '../content/walkthroughs';
@@ -341,7 +342,7 @@ export default function Home() {
             <h3>{language === 'ru' ? 'Смотреть по шагам' : 'Watch it run'}: {item.title[language]}</h3>
             <CodeWalkthrough walkthrough={item} language={language} />
             <p><a href={lessonURL(lesson.id, 'practice') + (mode === 'lookup' ? '/lookup' : '')}
-              onClick={() => { save({ drafts: { ...current.current.drafts, [lesson.id]: item.code } }); document.getElementById('practice')?.scrollIntoView(); }}>{t('Try it in the editor')}</a></p>
+              onClick={() => { save({ drafts: { ...current.current.drafts, [lesson.id]: item.code } }); document.getElementById('practice')?.scrollIntoView(); }}>{t('Try it in the editor')}</a> · <a href={'#practice/' + item.id}>{t('Practice')}: {item.title[language]}</a></p>
           </div>)}
           {expenseStep?.code && <div className="foundation-step">
             <h3>{language === 'ru' ? 'Шаг к отчёту о расходах' : 'A step toward the expense report'}</h3>
@@ -371,6 +372,11 @@ export default function Home() {
         <section id="notes" data-reading-section><h2>{t('Personal note')}</h2><p><a href={notebookURL(lesson.id)}>{t("Quick reference")}</a> · {lesson.topic}</p>{personal('lesson:' + lesson.id)}</section>
         <div className="lesson-actions"><button className="button secondary" aria-pressed={study.done.includes(lesson.id)} onClick={() => toggle('done', lesson.id)}><Check size={17} />{study.done.includes(lesson.id) ? t('Completed') : t('Mark complete')}</button>{next && <a className="button solid" href={lessonURL(next.id)}>{t('Next lesson')}</a>}</div>
       </article>
+    </main>}
+
+    {page === 'watch' && watched && <main className="container inner-page narrow">
+      <WatchPage key={watched.id} walkthrough={watched} language={language} code={study.drafts['watch:' + watched.id] ?? watched.code}
+        update={code => save({ drafts: { ...current.current.drafts, ['watch:' + watched.id]: code } })} />
     </main>}
 
     {watched && exercise && <main className="container inner-page narrow">
