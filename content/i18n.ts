@@ -59,6 +59,7 @@ export const ruInterface: Record<string, string> = {
   'The run timed out. Check for a long loop or a slow connection.': 'Время выполнения истекло. Проверьте, завершается ли цикл и работает ли подключение.',
   'This browser could not start the Python worker.': 'Браузер не смог запустить фоновый процесс Python.',
   'Run stopped.': 'Выполнение остановлено.',
+  'Stopped after 5 seconds. Check for a loop that never ends.': 'Остановлено через 5 секунд. Проверьте, завершается ли цикл.',
   'Python could not load. Check your connection and try again.': 'Не удалось загрузить Python. Проверьте подключение и попробуйте снова.',
   'Finished without printed output.': 'Код выполнен. Ничего не выведено.',
   'Go deeper': 'Копнуть глубже',
