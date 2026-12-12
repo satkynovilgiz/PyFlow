@@ -25,6 +25,8 @@ import { GeneratorPicture } from './GeneratorPicture';
 import { ReturnPicture } from './ReturnPicture';
 import { JoinPicture } from './JoinPicture';
 import { IndexPicture } from './IndexPicture';
+import { NotebookPage } from './NotebookPage';
+import { extraNotes, noteCards } from '../content/note-cards';
 import { CodeWalkthrough } from './CodeWalkthrough';
 import { walkthroughsFor } from '../content/walkthroughs';
 import { CopyPicture, CsvPicture, LoopPicture } from './StudyPictures';
@@ -228,6 +230,11 @@ export default function Home() {
     return <Playground key={key} language={language} predict={predict} initial={l.example} code={study.drafts[key] ?? l.example} input={input[key] ?? l.stdin}
       update={code => save({ drafts: { ...current.current.drafts, [key]: code } })} />;
   }
+  function tryCard(key: string, code: string) {
+    save({ drafts: { ...current.current.drafts, [key]: code } });
+    document.getElementById('note-editor')?.scrollIntoView({ block: 'center' });
+    document.querySelector<HTMLTextAreaElement>('#note-editor .playground textarea')?.focus({ preventScroll: true });
+  }
   function exportStudy() {
     const url = URL.createObjectURL(new Blob([JSON.stringify(current.current, null, 2)], { type: 'application/json' }));
     const link = document.createElement('a');
@@ -373,7 +380,14 @@ export default function Home() {
         <Playground key={traceback.id} language={language} initial={traceback.code} code={study.drafts['traceback:' + traceback.id] ?? traceback.code}
           update={code => save({ drafts: { ...current.current.drafts, ['traceback:' + traceback.id]: code } })} />
         <details className="reveal"><summary>{t('Show a minimal fix')}</summary><pre>{traceback.fix}</pre><p>{t('Expected output')} <code>{traceback.result}</code></p></details>
-      </> : note ? <><a href="#notes">{t('All notes')}</a><h1>{note.topic}</h1><p className="lede">{note.goal}</p>{note.explanation.slice(0, note.id === 'join' ? 3 : 1).map((line, i) => <p key={i}>{line}</p>)}{note.terminal ? <pre>{note.example}</pre> : editor(note)}<p><strong>{t('Common mistake.')}</strong> {note.mistake}</p><a href={lookup(note.id)}>{t('Read the lesson')}</a><h2>{t('Personal note')}</h2>{personal('note:' + note.id)}</> : <>
+      </> : note ? <><a href="#notes">{t('All notes')}</a>
+        <NotebookPage key={note.id} number={lessonIds.indexOf(note.id) + 1} title={note.topic} goal={note.goal} cards={noteCards[note.id] ?? []} language={language}
+          onTry={code => tryCard(note.id, code)}>
+          {note.explanation.slice(0, note.id === 'join' ? 3 : 1).map((line, i) => <p key={i}>{line}</p>)}
+          <div id="note-editor">{note.terminal ? <pre>{note.example}</pre> : editor(note)}</div>
+          <p><strong>{t('Common mistake.')}</strong> {note.mistake}</p><a href={lookup(note.id)}>{t('Read the lesson')}</a>
+          <h2>{t('Personal note')}</h2>{personal('note:' + note.id)}
+        </NotebookPage></> : <>
         <h1>{t('Notes')}</h1><p className="lede">{t('Look up a Python concept or a question you remember asking.')}</p>
         {practiceShelf.length > 0 && <section className="practice-shelf" aria-labelledby="practice-shelf-heading">
           <h2 id="practice-shelf-heading">{t('Practice again')}</h2>
