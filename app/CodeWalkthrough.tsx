@@ -118,7 +118,7 @@ export function CodeWalkthrough({ walkthrough, language }: { walkthrough: Walkth
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(1);
-  const panel = useRef<HTMLElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
   const last = frames.length - 1;
   const frame = frames[index];
   const live = useMoves(frame);
@@ -158,7 +158,7 @@ export function CodeWalkthrough({ walkthrough, language }: { walkthrough: Walkth
     event.preventDefault();
   }
 
-  return <section className="walkthrough" ref={panel} tabIndex={0} onKeyDown={shortcuts}
+  return <div role="region" className="walkthrough" ref={panel} tabIndex={0} onKeyDown={shortcuts}
     aria-label={(ru ? 'Код по шагам: ' : 'Step-by-step code: ') + walkthrough.file}
     aria-description={ru ? 'Стрелки влево и вправо меняют шаг, пробел запускает и останавливает показ.' : 'Left and right arrows change the step. Space plays or pauses.'}>
     <header className="wt-header">
@@ -188,5 +188,5 @@ export function CodeWalkthrough({ walkthrough, language }: { walkthrough: Walkth
         <button key={value} type="button" aria-pressed={speed === value} onClick={() => setSpeed(value)}>{value}×</button>)}</span>
       <span className="wt-count">{index + 1} / {frames.length}</span>
     </div>
-  </section>;
+  </div>;
 }
