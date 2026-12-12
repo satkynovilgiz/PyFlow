@@ -28,7 +28,9 @@ import { IndexPicture } from './IndexPicture';
 import { NotebookPage } from './NotebookPage';
 import { extraNotes, noteCards } from '../content/note-cards';
 import { CodeWalkthrough } from './CodeWalkthrough';
-import { walkthroughsFor } from '../content/walkthroughs';
+import { PracticePage } from './PracticePage';
+import { exercises } from '../content/exercises';
+import { walkthroughs, walkthroughsFor } from '../content/walkthroughs';
 import { CopyPicture, CsvPicture, LoopPicture } from './StudyPictures';
 import { languageKey, ruChapters, translate, type Language } from '../content/i18n';
 import { ruLessons } from '../content/ru-lessons';
@@ -114,6 +116,8 @@ export default function Home() {
   const project = page === 'project' ? projectList.find(p => p.id === id) : undefined;
   const traceback = page === 'notes' && id === 'error' ? tracebacks.find(entry => entry.id === part) : undefined;
   const note = page === 'notes' && id ? lessons.find(l => l.id === id) : undefined;
+  const watched = page === 'watch' || page === 'practice' ? walkthroughs.find(item => item.id === id) : undefined;
+  const exercise = page === 'practice' && watched ? exercises[watched.id].find(item => item.id === part) ?? exercises[watched.id][0] : undefined;
   const extraNote = page === 'notes' ? extraNotes.find(item => item.id === id) : undefined;
   const video = videoList.find(v => v.lesson === lesson?.id);
   const expenseStep = lesson ? expenseRoute.find(step => step.id === lesson.id) : undefined;
@@ -268,7 +272,7 @@ export default function Home() {
     <header className="header"><div className="header-inner">
       <a className="brand" href="#"><span className="brand-icon"><Terminal size={17} /></span><span>Py<span className="brand-muted">Flow</span></span></a>
       <nav aria-label={t('Main navigation')}>{[['Learn', 'learn'], ['Tutorials', 'tutorials'], ['Notes', 'notes'], ['Projects', 'projects']].map(([label, path]) =>
-        <a key={path} data-active={page === path || (path === 'learn' && (!page || page === 'lesson')) || (path === 'projects' && page === 'project')} href={'#' + path}>{t(label)}</a>)}</nav>
+        <a key={path} data-active={page === path || (path === 'learn' && (!page || page === 'lesson' || page === 'watch' || page === 'practice')) || (path === 'projects' && page === 'project')} href={'#' + path}>{t(label)}</a>)}</nav>
       <button className="search-trigger" aria-label={t('Search')} onClick={() => { setQuery(''); setSearch(true); }}><Search size={17} /><span>{t('Search')}</span><kbd>⌘ K</kbd></button>
       <div className="language-switch" role="group" aria-label={t('Language')}>
         <button type="button" lang="en" aria-label="English" aria-pressed={language === 'en'} onClick={() => changeLanguage('en')}>EN</button><span aria-hidden="true">/</span>
@@ -367,6 +371,13 @@ export default function Home() {
         <section id="notes" data-reading-section><h2>{t('Personal note')}</h2><p><a href={notebookURL(lesson.id)}>{t("Quick reference")}</a> · {lesson.topic}</p>{personal('lesson:' + lesson.id)}</section>
         <div className="lesson-actions"><button className="button secondary" aria-pressed={study.done.includes(lesson.id)} onClick={() => toggle('done', lesson.id)}><Check size={17} />{study.done.includes(lesson.id) ? t('Completed') : t('Mark complete')}</button>{next && <a className="button solid" href={lessonURL(next.id)}>{t('Next lesson')}</a>}</div>
       </article>
+    </main>}
+
+    {watched && exercise && <main className="container inner-page narrow">
+      <PracticePage key={watched.id + exercise.id} walkthrough={watched} exercises={exercises[watched.id]} exercise={exercise} language={language} solved={study.solved ?? []}
+        code={study.drafts[`practice:${watched.id}/${exercise.id}`] ?? exercise.starter}
+        update={code => save({ drafts: { ...current.current.drafts, [`practice:${watched.id}/${exercise.id}`]: code } })}
+        onSolved={() => save({ solved: [...new Set([...current.current.solved ?? [], watched.id + '/' + exercise.id])] })} />
     </main>}
 
     {page === 'tutorials' && <main className="container inner-page"><h1>{t('Tutorials')}</h1><p className="lede">{t('Find a video by topic or level. Each tutorial links to the lesson where you can practice.')}</p>

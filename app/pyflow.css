@@ -1,0 +1,10 @@
+.exercise-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.exercise-tabs a{display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--ink);font-size:.9rem;text-decoration:none}
+.exercise-tabs a[aria-current=page]{border-color:#93a78a;background:var(--tint);color:var(--green);font-weight:650}
+.exercise-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:14px 0}
+.grade:not(:empty){margin-bottom:14px;padding:12px 15px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.grade p{margin:0 0 6px;overflow-wrap:anywhere}
+.grade ul{list-style:none;margin:0;padding:0}
+.grade li{padding:5px 0}
+.grade li p{margin:3px 0 0 1.7em;font-size:.92rem}
+.grade-error{color:#a3271f}
