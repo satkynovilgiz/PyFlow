@@ -82,3 +82,10 @@
   background:linear-gradient(to right,var(--wt-active-border) var(--progress),var(--wt-cell-border) var(--progress)) center/100% 3px no-repeat}
 .wt-scrubber::-webkit-slider-thumb{appearance:none;width:13px;height:13px;border:0;border-radius:50%;background:var(--wt-active-border)}
 .wt-scrubber::-moz-range-thumb{width:13px;height:13px;border:0;border-radius:50%;background:var(--wt-active-border)}
+@media(prefers-reduced-motion:no-preference){
+  .wt-live .wt-item{animation:wt-in .2s ease-out}
+  .wt-line-bar{transition:transform .3s ease,height .3s ease,opacity .2s}
+  .wt-cell,.wt-box{transition:background-color .25s,border-color .25s,color .25s,box-shadow .25s}
+  .wt-pair-frame,.wt-marker{transition:left .35s cubic-bezier(.3,1.25,.5,1)}
+}
+@keyframes wt-in{from{opacity:0;transform:translateY(6px)}}

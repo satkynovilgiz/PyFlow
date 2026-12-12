@@ -2,7 +2,7 @@
 
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { ChevronLeft, ChevronRight, Pause, Play, SkipBack } from 'lucide-react';
-import type { Walkthrough } from '../content/walkthroughs/types';
+import type { Frame, Walkthrough } from '../content/walkthroughs/types';
 import type { Language } from '../content/i18n';
 import { highlightLines } from './highlight';
 import { Scene } from './WalkthroughScene';
@@ -59,6 +59,59 @@ function CodePane({ code, line }: { code: string; line: number | number[] | null
   </div>;
 }
 
+const still = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// FLIP: remember where each value was, let React lay out the new frame, then animate from the old place.
+function useMoves(frame: Frame) {
+  const live = useRef<HTMLDivElement>(null);
+  const places = useRef(new Map<string, DOMRect>());
+  const moves = useRef<Animation[]>([]);
+
+  useLayoutEffect(() => {
+    const scene = live.current;
+    if (!scene) return;
+    moves.current.forEach(move => move.cancel());
+    moves.current = [];
+    const origin = scene.getBoundingClientRect();
+    const place = (element: Element) => {
+      const rect = element.getBoundingClientRect();
+      return new DOMRect(rect.x - origin.x, rect.y - origin.y, rect.width, rect.height);
+    };
+    const boxes = new Map(Array.from(scene.querySelectorAll<HTMLElement>('[data-result]'), box => [box.dataset.result, place(box)]));
+    const next = new Map<string, DOMRect>();
+    scene.querySelectorAll<HTMLElement>('[data-flip]').forEach(element => {
+      const id = element.dataset.flip ?? '';
+      const now = place(element);
+      next.set(id, now);
+      const before = places.current.get(id);
+      const start = before ?? boxes.get(id);
+      if (still()) return;
+      const x = start ? start.x + start.width / 2 - now.x - now.width / 2 : 0;
+      const y = start ? start.y + start.height / 2 - now.y - now.height / 2 : 0;
+      if (before && Math.abs(x) < 1 && Math.abs(y) < 1) return;
+      const from = { transform: `translate(${x}px, ${y}px) scale(${before ? 1 : .7})`, opacity: before ? 1 : .3 };
+      // A value leaving an expression box pauses there for a moment before it drops into its slot.
+      moves.current.push(element.animate(before ? [from, { transform: 'none', opacity: 1 }]
+        : [from, { ...from, transform: `translate(${x}px, ${y}px) scale(1.1)`, opacity: 1, offset: .3 }, { transform: 'none', opacity: 1 }],
+      { duration: before ? 450 : 650, easing: 'cubic-bezier(.3,1.25,.5,1)' }));
+    });
+    places.current = next;
+  }, [frame]);
+
+  useEffect(() => {
+    const scene = live.current;
+    if (!scene) return;
+    let width = scene.offsetWidth;
+    const observer = new ResizeObserver(() => {
+      if (scene.offsetWidth !== width) places.current.clear();
+      width = scene.offsetWidth;
+    });
+    observer.observe(scene);
+    return () => { observer.disconnect(); moves.current.forEach(move => move.cancel()); };
+  }, []);
+  return live;
+}
+
 export function CodeWalkthrough({ walkthrough, language }: { walkthrough: Walkthrough; language: Language }) {
   const ru = language === 'ru';
   const { frames } = walkthrough;
@@ -68,6 +121,7 @@ export function CodeWalkthrough({ walkthrough, language }: { walkthrough: Walkth
   const panel = useRef<HTMLElement>(null);
   const last = frames.length - 1;
   const frame = frames[index];
+  const live = useMoves(frame);
 
   useEffect(() => {
     if (!playing) return;
@@ -116,7 +170,7 @@ export function CodeWalkthrough({ walkthrough, language }: { walkthrough: Walkth
       <CodePane code={walkthrough.code} line={frame.line} />
       <div className="wt-stage">
         <div className="wt-scene"><Reserve walkthrough={walkthrough} language={language} part="scene" />
-          <div className="wt-live"><Scene items={frame.scene} language={language} /></div></div>
+          <div className="wt-live" ref={live}><Scene items={frame.scene} language={language} /></div></div>
         <div className="wt-caption"><Reserve walkthrough={walkthrough} language={language} part="caption" />
           <p aria-live="polite" data-error={frame.error}>{frame.caption[language]}</p></div>
       </div>
