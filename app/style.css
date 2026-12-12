@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;650;700;750&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;650;700;750&family=JetBrains+Mono:wght@400;600&display=swap');
 
 :root{--paper:#fbfaf7;--surface:#fffefa;--ink:#232620;--muted:#61665c;--line:#dedfd6;--green:#31583e;--tint:#eaf0e7;--code:#222923;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
 *{box-sizing:border-box}

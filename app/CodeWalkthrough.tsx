@@ -1,0 +1,90 @@
+'use client';
+
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
+import { ChevronLeft, ChevronRight, Pause, Play, SkipBack } from 'lucide-react';
+import type { Walkthrough } from '../content/walkthroughs/types';
+import type { Language } from '../content/i18n';
+import { highlightLines } from './highlight';
+import { Scene } from './WalkthroughScene';
+
+const speeds = [0.5, 1, 2];
+const frameTime = 1800;
+// Hidden copies of every frame reserve the tallest height, so stepping never moves the page.
+const reserveLimit = 30;
+
+const Reserve = memo(function Reserve({ walkthrough, language, part }: { walkthrough: Walkthrough; language: Language; part: 'scene' | 'caption' }) {
+  if (walkthrough.frames.length > reserveLimit) return null;
+  return <>{walkthrough.frames.map((frame, index) => <div key={index} className="wt-reserve" aria-hidden="true">
+    {part === 'scene' ? <Scene items={frame.scene} language={language} /> : frame.caption[language]}
+  </div>)}</>;
+});
+
+function CodePane({ code, line }: { code: string; line: number | number[] | null }) {
+  const lines = useMemo(() => highlightLines(code), [code]);
+  const pane = useRef<HTMLDivElement>(null);
+  const bar = useRef<HTMLSpanElement>(null);
+  const active = line === null ? [] : Array.isArray(line) ? line : [line];
+  const from = active[0];
+  const to = active.at(-1);
+
+  useLayoutEffect(() => {
+    const element = pane.current;
+    if (!element) return;
+    const place = () => {
+      const marker = bar.current;
+      const first = from ? element.querySelector<HTMLElement>(`[data-line="${from}"]`) : null;
+      const last = to ? element.querySelector<HTMLElement>(`[data-line="${to}"]`) : null;
+      if (!marker) return;
+      marker.style.opacity = first && last ? '1' : '0';
+      if (!first || !last) return;
+      marker.style.transform = `translateY(${first.offsetTop}px)`;
+      marker.style.height = last.offsetTop + last.offsetHeight - first.offsetTop + 'px';
+      // Only long traced programs scroll inside the pane. The page itself stays where it is.
+      if (first.offsetTop < element.scrollTop) element.scrollTop = first.offsetTop - 10;
+      else if (last.offsetTop + last.offsetHeight > element.scrollTop + element.clientHeight) {
+        element.scrollTop = last.offsetTop + last.offsetHeight - element.clientHeight + 10;
+      }
+    };
+    place();
+    const observer = new ResizeObserver(place);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [from, to, code]);
+
+  return <div className="wt-code" ref={pane}>
+    <span className="wt-line-bar" ref={bar} aria-hidden="true" />
+    <ol>{lines.map((tokens, index) => <li key={index} data-line={index + 1} aria-current={active.includes(index + 1) ? 'step' : undefined}>
+      <code>{tokens.map((token, i) => token.type ? <span key={i} data-token={token.type}>{token.text}</span> : token.text)}</code>
+    </li>)}</ol>
+  </div>;
+}
+
+export function CodeWalkthrough({ walkthrough, language }: { walkthrough: Walkthrough; language: Language }) {
+  const ru = language === 'ru';
+  const { frames } = walkthrough;
+  const [index, setIndex] = useState(0);
+  const last = frames.length - 1;
+  const frame = frames[index];
+
+  return <section className="walkthrough" aria-label={(ru ? 'Код по шагам: ' : 'Step-by-step code: ') + walkthrough.file}>
+    <header className="wt-header">
+      <span className="wt-file"><i aria-hidden="true" />{walkthrough.file}</span>
+      <span className="wt-topic">{walkthrough.topic[language]}</span>
+      <span className="wt-badge">Python</span>
+    </header>
+    <div className="wt-panes">
+      <CodePane code={walkthrough.code} line={frame.line} />
+      <div className="wt-stage">
+        <div className="wt-scene"><Reserve walkthrough={walkthrough} language={language} part="scene" />
+          <div className="wt-live"><Scene items={frame.scene} language={language} /></div></div>
+        <div className="wt-caption"><Reserve walkthrough={walkthrough} language={language} part="caption" />
+          <p aria-live="polite" data-error={frame.error}>{frame.caption[language]}</p></div>
+      </div>
+    </div>
+    <div className="wt-controls">
+      <button type="button" disabled={index === 0} onClick={() => setIndex(index - 1)}><ChevronLeft size={17} aria-hidden="true" />{ru ? 'Назад' : 'Previous'}</button>
+      <button type="button" disabled={index === last} onClick={() => setIndex(index + 1)}>{ru ? 'Вперёд' : 'Next'}<ChevronRight size={17} aria-hidden="true" /></button>
+      <span className="wt-count">{index + 1} / {frames.length}</span>
+    </div>
+  </section>;
+}
