@@ -25,6 +25,8 @@ import { GeneratorPicture } from './GeneratorPicture';
 import { ReturnPicture } from './ReturnPicture';
 import { JoinPicture } from './JoinPicture';
 import { IndexPicture } from './IndexPicture';
+import { CodeWalkthrough } from './CodeWalkthrough';
+import { walkthroughsFor } from '../content/walkthroughs';
 import { CopyPicture, CsvPicture, LoopPicture } from './StudyPictures';
 import { languageKey, ruChapters, translate, type Language } from '../content/i18n';
 import { ruLessons } from '../content/ru-lessons';
@@ -319,6 +321,12 @@ export default function Home() {
             {lesson.id === 'iterators' && <GeneratorPicture language={language} />}
             <h3>{t('Expected output')}</h3><pre>{lesson.output}</pre>
           </>}
+          {walkthroughsFor(lesson.id).map(item => <div className="watch-block" key={item.id}>
+            <h3>{language === 'ru' ? 'Смотреть по шагам' : 'Watch it run'}: {item.title[language]}</h3>
+            <CodeWalkthrough walkthrough={item} language={language} />
+            <p><a href={lessonURL(lesson.id, 'practice') + (mode === 'lookup' ? '/lookup' : '')}
+              onClick={() => { save({ drafts: { ...current.current.drafts, [lesson.id]: item.code } }); document.getElementById('practice')?.scrollIntoView(); }}>{t('Try it in the editor')}</a></p>
+          </div>)}
           {expenseStep?.code && <div className="foundation-step">
             <h3>{language === 'ru' ? 'Шаг к отчёту о расходах' : 'A step toward the expense report'}</h3>
             <p>{expenseStep[language]}</p><pre>{expenseStep.code}</pre>
