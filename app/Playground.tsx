@@ -103,7 +103,7 @@ export function Playground({ initial, code, update, input = '', language, predic
       }} />
     <div className="output-label">{t('Output')}</div>
     <div role="status" ref={resultPanel}>
-      <pre className="output" lang={output.status === 'traceback' ? 'en' : undefined}>
+      <pre className="output" data-failed={output.status === 'traceback'} lang={output.status === 'traceback' ? 'en' : undefined}>
         {output.status === 'message' ? t(output.text || 'Run the code to see its output.') : output.text}
       </pre>
       {output.status === 'traceback' && <p className="traceback-help">{errorHelp(language, output.text)}</p>}
