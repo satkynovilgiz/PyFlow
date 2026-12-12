@@ -1,7 +1,23 @@
 const base = 'https://cdn.jsdelivr.net/pyodide/v0.27.7/full/';
 let runtime;
+const helpers = {};
 
-self.onmessage = async ({ data: { source, input, localized, capture } }) => {
+// Run one function from a file in public/python and return the JSON it reports.
+async function callHelper(file, name, values) {
+  if (!helpers[file]) {
+    const response = await fetch('/python/' + file);
+    if (!response.ok) throw new Error('Could not load ' + file);
+    helpers[file] = await response.text();
+  }
+  const scope = runtime.toPy({ arguments_json: JSON.stringify(values) });
+  try {
+    return JSON.parse(runtime.runPython(`${helpers[file]}\n${name}(*json.loads(arguments_json))`, { globals: scope }));
+  } finally {
+    scope.destroy();
+  }
+}
+
+self.onmessage = async ({ data: { source, input, localized, capture, trace, tests, announce } }) => {
   const report = (status, text, raw) => self.postMessage(localized ? { status, text, raw } : text);
   try {
     if (!runtime) {
@@ -29,6 +45,16 @@ self.onmessage = async ({ data: { source, input, localized, capture } }) => {
   const scope = runtime.toPy({});
   try {
     await runtime.loadPackagesFromImports(source, { messageCallback: () => {} });
+    // The page starts its short time limit here, once downloads are finished.
+    if (announce) self.postMessage({ status: 'ready' });
+    if (trace) {
+      self.postMessage({ status: 'trace', ...await callHelper('trace.py', 'trace_code', [source, lines]) });
+      return;
+    }
+    if (tests) {
+      self.postMessage({ status: 'graded', ...await callHelper('grade.py', 'grade_code', [source, tests]) });
+      return;
+    }
     runtime.setStdout(capture ? { write } : { batched: line => output.push(line) });
     runtime.setStderr(capture ? { write } : { batched: line => output.push(line) });
     const result = await runtime.runPythonAsync(source, { globals: scope });
