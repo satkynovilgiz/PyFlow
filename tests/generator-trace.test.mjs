@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { runPython } from './python.mjs';
 import test from 'node:test';
 import { logLines, nextLogMatch, rest } from '../content/lessons.ts';
 
@@ -15,7 +15,7 @@ def tracked(lines):
         print(line, file=sys.stderr)
         yield line
 ` + tracked;
-  const run = spawnSync('python3', ['-c', source], { encoding: 'utf8' });
+  const run = runPython(source);
   assert.equal(run.status, 0, run.stderr);
   assert.equal(run.stdout.trimEnd(), [first.value, second.value].join('\n'));
   assert.equal(run.stdout.trimEnd(), lesson.output);
