@@ -20,3 +20,10 @@ test('export and import keep the exercise, Russian note, and exact draft', () =>
   assert.deepEqual(parse(JSON.parse(JSON.stringify(withPractice))), withPractice);
   assert.equal(parse({ ...old, practiceAgain: {} }), undefined);
 });
+
+test('solved exercises are optional and survive an export', () => {
+  const old = { bookmarks: [], done: [], notes: {}, drafts: {} };
+  assert.equal(readStudy(old, [], {}).solved, undefined);
+  assert.deepEqual(readStudy(JSON.parse(JSON.stringify({ ...old, solved: ['slicing/middle'] })), [], {}).solved, ['slicing/middle']);
+  assert.equal(readStudy({ ...old, solved: 'slicing' }, [], {}), undefined);
+});
