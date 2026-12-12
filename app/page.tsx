@@ -37,6 +37,7 @@ const translatedLessons = sourceLessons.map(lesson => ({ ...lesson, ...ruLessons
 const translatedProjects = projects.map(project => ({ ...project, ...ruProjects[project.id] }));
 const translatedVideos = videos.map(video => ({ ...video, ...ruVideos[video.lesson] }));
 const lessonIds = sourceLessons.map(lesson => lesson.id);
+// Both storage keys keep the site’s original name so existing study history still loads.
 const store = 'python-in-plain-sight-study';
 const lessonURL = (id: string, section?: Section) => '#lesson/' + id + (section ? '/' + section : '');
 const notebookURL = (id: string) => '#notes/' + id;
@@ -251,7 +252,7 @@ export default function Home() {
   });
   return <>
     <header className="header"><div className="header-inner">
-      <a className="brand" href="#"><span className="brand-icon"><Terminal size={17} /></span><span>Python <span className="brand-muted">in Plain Sight</span></span></a>
+      <a className="brand" href="#"><span className="brand-icon"><Terminal size={17} /></span><span>Py<span className="brand-muted">Flow</span></span></a>
       <nav aria-label={t('Main navigation')}>{[['Learn', 'learn'], ['Tutorials', 'tutorials'], ['Notes', 'notes'], ['Projects', 'projects']].map(([label, path]) =>
         <a key={path} data-active={page === path || (path === 'learn' && (!page || page === 'lesson')) || (path === 'projects' && page === 'project')} href={'#' + path}>{t(label)}</a>)}</nav>
       <button className="search-trigger" aria-label={t('Search')} onClick={() => { setQuery(''); setSearch(true); }}><Search size={17} /><span>{t('Search')}</span><kbd>⌘ K</kbd></button>
@@ -409,7 +410,7 @@ export default function Home() {
       {project.id === 'capstone' ? <Capstone language={language} /> : <details className="reveal"><summary>{t('Reveal reference solution')}</summary><p><a download href={'/projects/' + project.id + '/solution.py'}>{t('Download solution.py')}</a></p><pre>{project.commands.replaceAll('starter.py', 'solution.py')}</pre>{project.id === 'spending' && <><p><a download href="/projects/spending/test_report.py">{t('Download test_report.py')}</a></p><pre>python3 -m unittest test_report</pre></>}</details>}
     </main>}
 
-    <footer className="site-footer"><div className="container footer-inner"><span>Python in Plain Sight</span><div><button onClick={exportStudy}>{t('Export study history')}</button><label className="import-control">{t('Import study history')}<input type="file" accept="application/json,.json" onChange={async e => {
+    <footer className="site-footer"><div className="container footer-inner"><span>PyFlow</span><div><button onClick={exportStudy}>{t('Export study history')}</button><label className="import-control">{t('Import study history')}<input type="file" accept="application/json,.json" onChange={async e => {
       const file = e.target.files?.[0]; e.target.value = '';
       if (!file) return;
       try {

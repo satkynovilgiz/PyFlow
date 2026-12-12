@@ -3,8 +3,8 @@ import type { ReactNode } from 'react';
 import './style.css';
 
 export const metadata: Metadata = {
-  title: 'Python in Plain Sight',
-  description: 'A personal study desk for learning Python.',
+  title: 'PyFlow',
+  description: 'Learn Python by watching it run.',
 };
 
 export default function Layout({ children }: { children: ReactNode }) {
