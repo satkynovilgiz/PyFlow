@@ -63,10 +63,39 @@ export function CodeWalkthrough({ walkthrough, language }: { walkthrough: Walkth
   const ru = language === 'ru';
   const { frames } = walkthrough;
   const [index, setIndex] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const [speed, setSpeed] = useState(1);
+  const panel = useRef<HTMLElement>(null);
   const last = frames.length - 1;
   const frame = frames[index];
 
-  return <section className="walkthrough" aria-label={(ru ? 'Код по шагам: ' : 'Step-by-step code: ') + walkthrough.file}>
+  useEffect(() => {
+    if (!playing) return;
+    const timer = setTimeout(() => {
+      if (index < last) setIndex(index + 1);
+      else setPlaying(false);
+    }, (frame.ms ?? frameTime) / speed);
+    return () => clearTimeout(timer);
+  }, [playing, index, last, frame, speed]);
+
+  useEffect(() => {
+    const element = panel.current;
+    if (!element) return;
+    const observer = new IntersectionObserver(([entry]) => { if (!entry.isIntersecting) setPlaying(false); });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
+  function go(next: number) {
+    setPlaying(false);
+    setIndex(Math.min(last, Math.max(0, next)));
+  }
+  function togglePlay() {
+    if (!playing && index === last) setIndex(0);
+    setPlaying(!playing);
+  }
+
+  return <section className="walkthrough" ref={panel} aria-label={(ru ? 'Код по шагам: ' : 'Step-by-step code: ') + walkthrough.file}>
     <header className="wt-header">
       <span className="wt-file"><i aria-hidden="true" />{walkthrough.file}</span>
       <span className="wt-topic">{walkthrough.topic[language]}</span>
@@ -82,8 +111,10 @@ export function CodeWalkthrough({ walkthrough, language }: { walkthrough: Walkth
       </div>
     </div>
     <div className="wt-controls">
-      <button type="button" disabled={index === 0} onClick={() => setIndex(index - 1)}><ChevronLeft size={17} aria-hidden="true" />{ru ? 'Назад' : 'Previous'}</button>
-      <button type="button" disabled={index === last} onClick={() => setIndex(index + 1)}>{ru ? 'Вперёд' : 'Next'}<ChevronRight size={17} aria-hidden="true" /></button>
+      <button type="button" aria-label={ru ? 'Сначала' : 'Restart'} title={ru ? 'Сначала' : 'Restart'} onClick={() => go(0)}><SkipBack size={16} aria-hidden="true" /></button>
+      <button type="button" disabled={index === 0} onClick={() => go(index - 1)}><ChevronLeft size={17} aria-hidden="true" />{ru ? 'Назад' : 'Previous'}</button>
+      <button type="button" className="wt-play" onClick={togglePlay}>{playing ? <Pause size={15} aria-hidden="true" /> : <Play size={15} aria-hidden="true" />}{playing ? (ru ? 'Пауза' : 'Pause') : (ru ? 'Смотреть' : 'Play')}</button>
+      <button type="button" disabled={index === last} onClick={() => go(index + 1)}>{ru ? 'Вперёд' : 'Next'}<ChevronRight size={17} aria-hidden="true" /></button>
       <span className="wt-count">{index + 1} / {frames.length}</span>
     </div>
   </section>;

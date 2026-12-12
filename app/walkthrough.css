@@ -74,3 +74,4 @@
   .wt-code{border-right:0;border-bottom:1px solid var(--wt-border);max-height:300px}
   .wt-code li{font-size:13px}
 }
+.walkthrough .wt-play{min-width:98px;background:var(--wt-badge-bg);border-color:var(--wt-badge-border);color:var(--wt-badge)}
