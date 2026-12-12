@@ -1,0 +1,27 @@
+import { card } from './types.ts';
+
+export const patterns = [
+  card(['Square', 'Квадрат'],
+    ['Outer loop controls n rows; inner loop prints n stars per row.', 'Внешний цикл отвечает за n строк, внутренний печатает n звёздочек в строке.'],
+    'n = 5\nfor i in range(n):\n    for j in range(n):\n        print("*", end=" ")\n    print()',
+    '* * * * * \n* * * * * \n* * * * * \n* * * * * \n* * * * * '),
+  card(['Right-Angled Triangle', 'Прямоугольный треугольник'],
+    ['Row i prints (i + 1) stars: 1, 2, 3, 4, 5.', 'Строка i печатает (i + 1) звёздочек: 1, 2, 3, 4, 5.'],
+    'n = 5\nfor i in range(n):\n    print("*" * (i + 1))', '*\n**\n***\n****\n*****'),
+  card(['Inverted Right-Angled Triangle', 'Перевёрнутый прямоугольный треугольник'],
+    ['Row i prints (n - i) stars, decreasing from n down to 1.', 'Строка i печатает (n - i) звёздочек: от n до 1.'],
+    'n = 5\nfor i in range(n):\n    print("*" * (n - i))', '*****\n****\n***\n**\n*'),
+  card(['Right-Aligned (Mirror) Triangle', 'Зеркальный треугольник'],
+    ['Print (n - i - 1) leading spaces before (i + 1) stars.', 'Сначала (n - i - 1) пробелов, затем (i + 1) звёздочек.'],
+    'n = 5\nfor i in range(n):\n    print(" " * (n - i - 1) + "*" * (i + 1))', '    *\n   **\n  ***\n ****\n*****'),
+  card(['Pyramid', 'Пирамида'],
+    ['Row i has (2 * i + 1) stars: always odd, so there is a middle.', 'В строке i стоит (2 * i + 1) звёздочек: число нечётное, поэтому есть середина.'],
+    'n = 5\nfor i in range(n):\n    print(" " * (n - i - 1) + "*" * (2 * i + 1))', '    *\n   ***\n  *****\n *******\n*********'),
+  card(['Diamond', 'Ромб'],
+    ['A pyramid, then the same rows backwards without the widest one.', 'Пирамида, а затем те же строки в обратном порядке без самой широкой.'],
+    'n = 5\nrows = list(range(n)) + list(range(n - 2, -1, -1))\nfor i in rows:\n    print(" " * (n - i - 1) + "*" * (2 * i + 1))',
+    '    *\n   ***\n  *****\n *******\n*********\n *******\n  *****\n   ***\n    *'),
+  card(['Number Triangle', 'Числовой треугольник'],
+    ['Row i counts from 1 to i; join needs strings, so convert with str.', 'Строка i считает от 1 до i. Для join нужны строки, поэтому числа проходят через str.'],
+    'n = 5\nfor i in range(1, n + 1):\n    print(" ".join(str(k) for k in range(1, i + 1)))', '1\n1 2\n1 2 3\n1 2 3 4\n1 2 3 4 5'),
+];
