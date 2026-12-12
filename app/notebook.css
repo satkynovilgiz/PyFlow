@@ -3,7 +3,7 @@
   --nb-mark:#fff59d;--nb-card:#9fb7d9;--nb-edge:#3b5ba5;
   --nb-hand:'Kalam','Caveat',cursive;--nb-title:'Caveat',cursive;--nb-serif:'EB Garamond',Georgia,serif;--nb-type:'Courier Prime','Courier New',monospace;
   position:relative;margin-top:16px;padding:18px 26px 30px 66px;border:1px solid var(--nb-rule);border-radius:6px;color:var(--nb-ink);
-  background:linear-gradient(to right,transparent 47px,var(--nb-margin) 47px,var(--nb-margin) 48px,transparent 48px),
+  background:linear-gradient(to right,transparent 46px,var(--nb-margin) 46px,var(--nb-margin) 48px,transparent 48px),
     repeating-linear-gradient(var(--nb-paper),var(--nb-paper) 27px,var(--nb-rule) 27px,var(--nb-rule) 28px);
   box-shadow:0 3px 14px #4a3f1c1c}
 .notebook-header{display:flex;justify-content:space-between;gap:12px;max-width:none;margin-bottom:10px;font:700 italic 1.15rem/1.3 var(--nb-title)}
