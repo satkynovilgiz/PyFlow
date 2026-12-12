@@ -1,16 +1,16 @@
 {
-  "name": "python-in-plain-sight",
+  "name": "pyflow",
   "version": "1.0.0",
-  "description": "A practical Python course built with Next.js",
+  "description": "Learn Python by watching it run",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "check:content": "node scripts/check-content.mjs",
-    "test:lessons": "node --test tests/*.test.mjs",
+    "check:content": "node --experimental-strip-types scripts/check-content.mjs",
+    "test:lessons": "node --experimental-strip-types --test tests/*.test.mjs",
     "test:projects": "python3 -m unittest discover -s tests && python3 public/projects/spending/test_report.py",
     "test:browser": "playwright test",
-    "test:data": "node --test tests/*.data.mjs"
+    "test:data": "node --experimental-strip-types --test tests/*.data.mjs"
   },
   "type": "module",
   "dependencies": {

@@ -1,6 +1,15 @@
-# Python in Plain Sight
+# PyFlow
 
-A personal Python study website built with Next.js App Router and TypeScript. The English and Russian lessons, reference notes, and guided projects are bundled with the site.
+PyFlow (formerly Python in Plain Sight) is a personal Python study website built with Next.js App Router and TypeScript. The English and Russian lessons, reference notes, and guided projects are bundled with the site.
+
+## What is inside
+
+- **Watch it run** (`#watch/<id>`, and inside the matching lessons): 11 animated walkthroughs with play, speed, scrubber and arrow-key controls.
+- **Step through** next to Run in every editor: traces your own code line by line, up to 800 steps. It is off for programs that import NumPy, pandas or SQLite.
+- **Practice** (`#practice/<id>`): 23 exercises checked by hidden tests in the browser, with a 5-second limit.
+- **Handwritten notes** (`#notes/<id>`): runnable cards, including star patterns, string methods and list methods. They also print cleanly.
+
+The site was renamed from Python in Plain Sight. The browser storage keys keep the old name so existing study history still loads.
 
 ## Run locally
 
@@ -21,7 +30,7 @@ The list illustration loads WebGL when it comes into view. If WebGL is unavailab
 
 ## Verify the course
 
-Use Node.js 22.18 or newer for the TypeScript content checks, and make sure `python3` is on your path. The Playwright suite uses desktop Chromium and WebKit with an iPhone 11 profile. Its real Pyodide run needs internet access.
+Use Node.js 22.6 or newer for the TypeScript content checks, and make sure `python3` is on your path. The Playwright suite uses desktop Chromium and WebKit with an iPhone 11 profile. Its real Pyodide run needs internet access.
 
 The following commands passed for this update:
 
@@ -35,6 +44,20 @@ npm run test:browser
 ```
 
 The browser tests start and stop a production server on port 3210. They use isolated browser storage and a sample note and draft.
+
+On Windows, one validation test is skipped unless you may create symlinks.
+
+`test:lessons` runs every walkthrough, note card and exercise solution with `python3` and compares the result with what the site shows.
+
+## Add a walkthrough
+
+1. Create `content/walkthroughs/<name>.ts` and export a `Walkthrough`. Copy `any-all.ts` for a short example. The types are in `types.ts`.
+2. Set `lesson` to an existing lesson ID, `code` to the program, and `output` to exactly what Python prints.
+3. Write one frame per step: the active `line`, the `scene` to draw, and a `caption` in English and Russian. Give a cell an `id` to animate it between frames, and set `result` on a box to make that cell pop out of it.
+4. Add it to the list in `content/walkthroughs.ts`, and add at least two exercises under the same ID in `content/exercises.ts`.
+5. Run `npm run check:content` and `npm run test:lessons`.
+
+To add note cards, edit a file in `content/notes/` and register new pages in `content/note-cards.ts`.
 
 ### Data lessons and capstone
 

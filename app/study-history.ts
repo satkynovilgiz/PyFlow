@@ -10,6 +10,8 @@ export type Study = {
   practiceAgain: string[];
   last?: Position;
   project?: string;
+  // Solved exercises as walkthrough/exercise. Older exports do not have this field.
+  solved?: string[];
 };
 
 export const empty: Study = { bookmarks: [], done: [], notes: {}, drafts: {}, practiceAgain: [] };
@@ -30,5 +32,6 @@ export function readStudy(value: unknown, lessonIds: string[], sections: Record<
   if (state.project !== undefined && typeof state.project !== 'string') return;
   if (last !== undefined && (!last || !lessonIds.includes(last.id) || !Object.hasOwn(sections, last.section) || !Number.isFinite(last.offset))) return;
   if (state.practiceAgain !== undefined && !strings(state.practiceAgain)) return;
+  if (state.solved !== undefined && !strings(state.solved)) return;
   return { ...state, practiceAgain: [...new Set(state.practiceAgain ?? [])] };
 }

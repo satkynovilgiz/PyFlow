@@ -1,3 +1,4 @@
+from contextlib import closing
 from pathlib import Path
 import sqlite3
 import subprocess
@@ -29,7 +30,7 @@ class Planner(unittest.TestCase):
         self.assertEqual(self.run_cli("list").stdout, "")
 
     def test_legacy_database_and_commands(self):
-        with sqlite3.connect(self.db) as db:
+        with closing(sqlite3.connect(self.db)) as db, db:
             db.execute("CREATE TABLE assignments (id INTEGER PRIMARY KEY, title TEXT NOT NULL, due TEXT NOT NULL, done INTEGER NOT NULL DEFAULT 0, UNIQUE(title, due))")
             db.execute("INSERT INTO assignments VALUES (7, 'Existing assignment', '2026-11-30', 0)")
         self.assertIn("7. Existing assignment", self.run_cli("list").stdout)

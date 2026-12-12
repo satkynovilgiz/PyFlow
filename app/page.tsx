@@ -25,6 +25,14 @@ import { GeneratorPicture } from './GeneratorPicture';
 import { ReturnPicture } from './ReturnPicture';
 import { JoinPicture } from './JoinPicture';
 import { IndexPicture } from './IndexPicture';
+import { NotebookPage } from './NotebookPage';
+import { extraNotes, noteCards } from '../content/note-cards';
+import { CodeWalkthrough } from './CodeWalkthrough';
+import { WatchGrid, WatchHero } from './WatchGrid';
+import { WatchPage } from './WatchPage';
+import { PracticePage } from './PracticePage';
+import { exercises } from '../content/exercises';
+import { walkthroughs, walkthroughsFor } from '../content/walkthroughs';
 import { CopyPicture, CsvPicture, LoopPicture } from './StudyPictures';
 import { languageKey, ruChapters, translate, type Language } from '../content/i18n';
 import { ruLessons } from '../content/ru-lessons';
@@ -37,6 +45,7 @@ const translatedLessons = sourceLessons.map(lesson => ({ ...lesson, ...ruLessons
 const translatedProjects = projects.map(project => ({ ...project, ...ruProjects[project.id] }));
 const translatedVideos = videos.map(video => ({ ...video, ...ruVideos[video.lesson] }));
 const lessonIds = sourceLessons.map(lesson => lesson.id);
+// Both storage keys keep the site’s original name so existing study history still loads.
 const store = 'python-in-plain-sight-study';
 const lessonURL = (id: string, section?: Section) => '#lesson/' + id + (section ? '/' + section : '');
 const notebookURL = (id: string) => '#notes/' + id;
@@ -109,6 +118,9 @@ export default function Home() {
   const project = page === 'project' ? projectList.find(p => p.id === id) : undefined;
   const traceback = page === 'notes' && id === 'error' ? tracebacks.find(entry => entry.id === part) : undefined;
   const note = page === 'notes' && id ? lessons.find(l => l.id === id) : undefined;
+  const watched = page === 'watch' || page === 'practice' ? walkthroughs.find(item => item.id === id) : undefined;
+  const exercise = page === 'practice' && watched ? exercises[watched.id].find(item => item.id === part) ?? exercises[watched.id][0] : undefined;
+  const extraNote = page === 'notes' ? extraNotes.find(item => item.id === id) : undefined;
   const video = videoList.find(v => v.lesson === lesson?.id);
   const expenseStep = lesson ? expenseRoute.find(step => step.id === lesson.id) : undefined;
   const stageLessons = lesson ? stages.find(item => item.lessons.includes(lesson.id))?.lessons : undefined;
@@ -225,6 +237,11 @@ export default function Home() {
     return <Playground key={key} language={language} predict={predict} initial={l.example} code={study.drafts[key] ?? l.example} input={input[key] ?? l.stdin}
       update={code => save({ drafts: { ...current.current.drafts, [key]: code } })} />;
   }
+  function tryCard(key: string, code: string) {
+    save({ drafts: { ...current.current.drafts, [key]: code } });
+    document.getElementById('note-editor')?.scrollIntoView({ block: 'center' });
+    document.querySelector<HTMLTextAreaElement>('#note-editor .playground textarea')?.focus({ preventScroll: true });
+  }
   function exportStudy() {
     const url = URL.createObjectURL(new Blob([JSON.stringify(current.current, null, 2)], { type: 'application/json' }));
     const link = document.createElement('a');
@@ -241,6 +258,11 @@ export default function Home() {
   const findTracebacks = (words: string) => tracebacks.filter(entry => matches([entry.id, entry.error, entry.aliases, entry.en, entry.ru].join(' '), words));
   const searchErrors = findTracebacks(query);
   const noteErrors = findTracebacks(noteQuery);
+  const findExtraNotes = (words: string) => extraNotes.filter(entry => matches([entry.title.en, entry.title.ru, entry.goal.en, entry.goal.ru, entry.aliases,
+    ...noteCards[entry.id].flatMap(card => [card.title.en, card.title.ru])].join(' '), words));
+  const searchWatch = walkthroughs.filter(item => matches([item.title.en, item.title.ru, item.summary.en, item.summary.ru, item.topic.en, item.file].join(' '), query));
+  const searchExtraNotes = findExtraNotes(query);
+  const matchingExtraNotes = findExtraNotes(noteQuery);
   const matchingNotes = lessons.filter((l, index) => matches(lessonText(l, index), noteQuery));
   const searchProjects = projectList.filter((p, index) => matches([projects[index], translatedProjects[index]].flatMap(item => [item.title, item.summary, ...item.steps.flat()]).join(' '), query));
   const searchVideos = videoList.filter(v => matches([v.title, 'David J Malan Harvard', v.level, t(v.level), lessons.find(l => l.id === v.lesson)?.topic].join(' '), query));
@@ -251,9 +273,9 @@ export default function Home() {
   });
   return <>
     <header className="header"><div className="header-inner">
-      <a className="brand" href="#"><span className="brand-icon"><Terminal size={17} /></span><span>Python <span className="brand-muted">in Plain Sight</span></span></a>
+      <a className="brand" href="#"><span className="brand-icon"><Terminal size={17} /></span><span>Py<span className="brand-muted">Flow</span></span></a>
       <nav aria-label={t('Main navigation')}>{[['Learn', 'learn'], ['Tutorials', 'tutorials'], ['Notes', 'notes'], ['Projects', 'projects']].map(([label, path]) =>
-        <a key={path} data-active={page === path || (path === 'learn' && (!page || page === 'lesson')) || (path === 'projects' && page === 'project')} href={'#' + path}>{t(label)}</a>)}</nav>
+        <a key={path} data-active={page === path || (path === 'learn' && (!page || page === 'lesson' || page === 'watch' || page === 'practice')) || (path === 'projects' && page === 'project')} href={'#' + path}>{t(label)}</a>)}</nav>
       <button className="search-trigger" aria-label={t('Search')} onClick={() => { setQuery(''); setSearch(true); }}><Search size={17} /><span>{t('Search')}</span><kbd>⌘ K</kbd></button>
       <div className="language-switch" role="group" aria-label={t('Language')}>
         <button type="button" lang="en" aria-label="English" aria-pressed={language === 'en'} onClick={() => changeLanguage('en')}>EN</button><span aria-hidden="true">/</span>
@@ -262,7 +284,8 @@ export default function Home() {
     </div></header>
 
     {!page && <main className="container">
-      <div className="desk-heading"><h1>{t('Study desk')}</h1></div>
+      <WatchHero language={language} solved={study.solved ?? []} />
+      <div className="desk-heading"><h2>{t('Study desk')}</h2></div>
       <section className="study-session">
         <p className="eyebrow">{t(last ? 'Pick up where you left off' : 'Getting started')}</p>
         <h2>{last?.title ?? t('Write your first Python script')}</h2>
@@ -273,6 +296,7 @@ export default function Home() {
         <h2 id="path-title">{t('Learning path')}</h2>
         <ol>{stages.map(item => <li key={item.id}><a href={'#learn/' + item.id}>{item[language].title}<ChevronRight size={17} aria-hidden="true" /></a></li>)}</ol>
       </section>
+      <WatchGrid language={language} solved={study.solved ?? []} />
     </main>}
 
     {page === 'learn' && <main className="container inner-page narrow">
@@ -318,6 +342,12 @@ export default function Home() {
             {lesson.id === 'iterators' && <GeneratorPicture language={language} />}
             <h3>{t('Expected output')}</h3><pre>{lesson.output}</pre>
           </>}
+          {walkthroughsFor(lesson.id).map(item => <div className="watch-block" key={item.id}>
+            <h3>{language === 'ru' ? 'Смотреть по шагам' : 'Watch it run'}: {item.title[language]}</h3>
+            <CodeWalkthrough walkthrough={item} language={language} />
+            <p><a href={lessonURL(lesson.id, 'practice') + (mode === 'lookup' ? '/lookup' : '')}
+              onClick={() => { save({ drafts: { ...current.current.drafts, [lesson.id]: item.code } }); document.getElementById('practice')?.scrollIntoView(); }}>{t('Try it in the editor')}</a> · <a href={'#practice/' + item.id}>{t('Practice')}: {item.title[language]}</a></p>
+          </div>)}
           {expenseStep?.code && <div className="foundation-step">
             <h3>{language === 'ru' ? 'Шаг к отчёту о расходах' : 'A step toward the expense report'}</h3>
             <p>{expenseStep[language]}</p><pre>{expenseStep.code}</pre>
@@ -348,6 +378,18 @@ export default function Home() {
       </article>
     </main>}
 
+    {page === 'watch' && watched && <main className="container inner-page narrow">
+      <WatchPage key={watched.id} walkthrough={watched} language={language} code={study.drafts['watch:' + watched.id] ?? watched.code}
+        update={code => save({ drafts: { ...current.current.drafts, ['watch:' + watched.id]: code } })} />
+    </main>}
+
+    {watched && exercise && <main className="container inner-page narrow">
+      <PracticePage key={watched.id + exercise.id} walkthrough={watched} exercises={exercises[watched.id]} exercise={exercise} language={language} solved={study.solved ?? []}
+        code={study.drafts[`practice:${watched.id}/${exercise.id}`] ?? exercise.starter}
+        update={code => save({ drafts: { ...current.current.drafts, [`practice:${watched.id}/${exercise.id}`]: code } })}
+        onSolved={() => save({ solved: [...new Set([...current.current.solved ?? [], watched.id + '/' + exercise.id])] })} />
+    </main>}
+
     {page === 'tutorials' && <main className="container inner-page"><h1>{t('Tutorials')}</h1><p className="lede">{t('Find a video by topic or level. Each tutorial links to the lesson where you can practice.')}</p>
       <div className="filters"><label>{t('Topic')}<select value={topic} onChange={e => setTopic(e.target.value)}><option value="">{t('All topics')}</option>{videoList.map(v => <option key={v.code} value={v.lesson}>{lessons.find(l => l.id === v.lesson)?.topic}</option>)}</select></label>
       <label>{t('Level')}<select value={level} onChange={e => setLevel(e.target.value)}><option value="">{t('All levels')}</option>{levels.map(l => <option key={l} value={l}>{t(l)}</option>)}</select></label></div>
@@ -364,7 +406,20 @@ export default function Home() {
         <Playground key={traceback.id} language={language} initial={traceback.code} code={study.drafts['traceback:' + traceback.id] ?? traceback.code}
           update={code => save({ drafts: { ...current.current.drafts, ['traceback:' + traceback.id]: code } })} />
         <details className="reveal"><summary>{t('Show a minimal fix')}</summary><pre>{traceback.fix}</pre><p>{t('Expected output')} <code>{traceback.result}</code></p></details>
-      </> : note ? <><a href="#notes">{t('All notes')}</a><h1>{note.topic}</h1><p className="lede">{note.goal}</p>{note.explanation.slice(0, note.id === 'join' ? 3 : 1).map((line, i) => <p key={i}>{line}</p>)}{note.terminal ? <pre>{note.example}</pre> : editor(note)}<p><strong>{t('Common mistake.')}</strong> {note.mistake}</p><a href={lookup(note.id)}>{t('Read the lesson')}</a><h2>{t('Personal note')}</h2>{personal('note:' + note.id)}</> : <>
+      </> : note ? <><a href="#notes">{t('All notes')}</a>
+        <NotebookPage key={note.id} number={lessonIds.indexOf(note.id) + 1} title={note.topic} goal={note.goal} cards={noteCards[note.id] ?? []} language={language}
+          onTry={code => tryCard(note.id, code)}>
+          {note.explanation.slice(0, note.id === 'join' ? 3 : 1).map((line, i) => <p key={i}>{line}</p>)}
+          <div id="note-editor">{note.terminal ? <pre>{note.example}</pre> : editor(note)}</div>
+          <p><strong>{t('Common mistake.')}</strong> {note.mistake}</p><a href={lookup(note.id)}>{t('Read the lesson')}</a>
+          <h2>{t('Personal note')}</h2>{personal('note:' + note.id)}
+        </NotebookPage></> : extraNote ? <><a href="#notes">{t('All notes')}</a>
+        <NotebookPage key={extraNote.id} number={extraNotes.indexOf(extraNote) + 1} title={extraNote.title[language]} goal={extraNote.goal[language]} cards={noteCards[extraNote.id]} language={language}
+          onTry={code => tryCard('cards:' + extraNote.id, code)}>
+          <div id="note-editor"><Playground language={language} initial={noteCards[extraNote.id][0].code} code={study.drafts['cards:' + extraNote.id] ?? noteCards[extraNote.id][0].code}
+            update={code => save({ drafts: { ...current.current.drafts, ['cards:' + extraNote.id]: code } })} /></div>
+          <h2>{t('Personal note')}</h2>{personal('note:' + extraNote.id)}
+        </NotebookPage></> : <>
         <h1>{t('Notes')}</h1><p className="lede">{t('Look up a Python concept or a question you remember asking.')}</p>
         {practiceShelf.length > 0 && <section className="practice-shelf" aria-labelledby="practice-shelf-heading">
           <h2 id="practice-shelf-heading">{t('Practice again')}</h2>
@@ -375,11 +430,13 @@ export default function Home() {
           </article>)}
         </section>}
         <label className="input-label">{t('Search notebook')}<input value={noteQuery} onChange={e => setNoteQuery(e.target.value)} placeholder={t('combine list into text')} /></label>
+        {matchingExtraNotes.length > 0 && <div className="note-shelf">{matchingExtraNotes.map(entry => <a key={entry.id} className="desk-card" href={notebookURL(entry.id)}>
+          <h2>{entry.title[language]}</h2><p>{entry.goal[language]}</p></a>)}</div>}
         {matchingNotes.map(l => <article className="list-item" key={l.id}><h2><a href={notebookURL(l.id)}>{l.topic}</a></h2><p>{l.goal}</p></article>)}
         {noteErrors.length > 0 && <section><h2>{t('Traceback notebook')}</h2>{noteErrors.map(entry =>
           <article className="list-item" key={entry.id}><h3><a href={errorURL(entry.id)}>{entry.id}</a></h3><p>{entry[language]}</p></article>
         )}</section>}
-        {!matchingNotes.length && !noteErrors.length && <p>{t('No notes match that search.')}</p>}
+        {!matchingNotes.length && !noteErrors.length && !matchingExtraNotes.length && <p>{t('No notes match that search.')}</p>}
       </>}
     </main>}
 
@@ -409,7 +466,7 @@ export default function Home() {
       {project.id === 'capstone' ? <Capstone language={language} /> : <details className="reveal"><summary>{t('Reveal reference solution')}</summary><p><a download href={'/projects/' + project.id + '/solution.py'}>{t('Download solution.py')}</a></p><pre>{project.commands.replaceAll('starter.py', 'solution.py')}</pre>{project.id === 'spending' && <><p><a download href="/projects/spending/test_report.py">{t('Download test_report.py')}</a></p><pre>python3 -m unittest test_report</pre></>}</details>}
     </main>}
 
-    <footer className="site-footer"><div className="container footer-inner"><span>Python in Plain Sight</span><div><button onClick={exportStudy}>{t('Export study history')}</button><label className="import-control">{t('Import study history')}<input type="file" accept="application/json,.json" onChange={async e => {
+    <footer className="site-footer"><div className="container footer-inner"><span>PyFlow</span><div><button onClick={exportStudy}>{t('Export study history')}</button><label className="import-control">{t('Import study history')}<input type="file" accept="application/json,.json" onChange={async e => {
       const file = e.target.files?.[0]; e.target.value = '';
       if (!file) return;
       try {
@@ -428,9 +485,11 @@ export default function Home() {
         }
       }} /><button aria-label={t('Close search')} onClick={() => setSearch(false)}><X size={19} /></button></div>
       <div className="search-results">{searchErrors.map(entry => <div key={entry.id}><a href={errorURL(entry.id)} onClick={() => setSearch(false)}>{entry.id}</a></div>)}{searchLessons.map(l => <div key={l.id}><a href={lookup(l.id)} onClick={() => setSearch(false)}>{l.title}</a><a href={notebookURL(l.id)} onClick={() => setSearch(false)}>{t('Notes')} · {l.topic}</a></div>)}
+      {searchWatch.map(item => <div key={item.id}><a href={'#watch/' + item.id} onClick={() => setSearch(false)}>{language === 'ru' ? 'Смотреть по шагам' : 'Watch it run'} · {item.title[language]}</a></div>)}
+      {searchExtraNotes.map(entry => <div key={entry.id}><a href={notebookURL(entry.id)} onClick={() => setSearch(false)}>{t('Notes')} · {entry.title[language]}</a></div>)}
       {searchProjects.map(p => <div key={p.id}><a href={'#project/' + p.id} onClick={() => setSearch(false)}>{p.title}</a></div>)}
       {searchVideos.map(v => <div key={v.code}><a href={lessonURL(v.lesson, 'watch') + '/lookup'} onClick={() => setSearch(false)}>{v.title}</a></div>)}
-      {!searchLessons.length && !searchProjects.length && !searchVideos.length && !searchErrors.length && <p>{t('No matches found.')}</p>}</div>
+      {!searchLessons.length && !searchProjects.length && !searchVideos.length && !searchErrors.length && !searchExtraNotes.length && !searchWatch.length && <p>{t('No matches found.')}</p>}</div>
     </dialog>
   </>;
 }

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { spawnSync } from 'node:child_process';
+import { runPython } from './python.mjs';
 import { expenseCases, expenseRoute, expenseSolution } from '../content/expense-route.ts';
 import { first } from '../content/course.ts';
 import { rest } from '../content/lessons.ts';
@@ -13,7 +13,7 @@ test('foundations route leads from the first script to the blank-editor report',
 });
 
 for (const item of expenseCases) test('report handles ' + item.id, () => {
-  const result = spawnSync('python3', ['-c', item.setup + '\n' + expenseSolution], { encoding: 'utf8' });
+  const result = runPython(item.setup + '\n' + expenseSolution);
   assert.equal(result.status, 0, result.stderr);
   assert.equal(result.stdout.trimEnd(), item.output);
 });

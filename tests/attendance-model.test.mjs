@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { runPython } from './python.mjs';
 import test from 'node:test';
 import { attendanceExperiment, cutoff, experimentOutput, modelExample } from '../content/attendance-model.ts';
 
@@ -16,7 +16,7 @@ test('training stays before the cutoff and baseline uses only training attendanc
 });
 
 test('browser lesson Python agrees with displayed metrics', () => {
-  const run = spawnSync('python3', ['-c', modelExample], { encoding: 'utf8' });
+  const run = runPython(modelExample);
   assert.equal(run.status, 0, run.stderr);
   assert.equal(run.stdout.trimEnd(), experimentOutput());
 });

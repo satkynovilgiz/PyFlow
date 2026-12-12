@@ -11,6 +11,9 @@ import { ruVideos } from '../content/ru-videos.ts';
 import { solutionNotes } from '../content/solution-notes.ts';
 import { stages } from '../content/stages.ts';
 import { deeper } from '../content/deeper.ts';
+import { walkthroughs } from '../content/walkthroughs.ts';
+import { extraNotes, noteCards } from '../content/note-cards.ts';
+import { exercises } from '../content/exercises.ts';
 import { tracebacks } from '../content/tracebacks.ts';
 
 const errors = [];
@@ -127,6 +130,39 @@ for (const entry of tracebacks) {
   text(entry.en, `traceback ${entry.id}.en`);
   text(entry.ru, `traceback ${entry.id}.ru`, true);
 }
+const bilingual = (value, field, russian = true) => { text(value?.en, field + '.en'); text(value?.ru, field + '.ru', russian); };
+require(new Set(walkthroughs.map(entry => entry.id)).size === walkthroughs.length, 'code walkthroughs', 'duplicate IDs');
+for (const entry of walkthroughs) {
+  const field = `code walkthrough ${entry.id}`;
+  const lines = entry.code.split('\n').length;
+  require(lessonIds.has(entry.lesson), field + '.lesson', `unknown lesson ${entry.lesson}`);
+  // Titles and topics may be plain Python, such as enumerate and zip.
+  for (const key of ['title', 'topic']) bilingual(entry[key], `${field}.${key}`, false);
+  bilingual(entry.summary, field + '.summary');
+  entry.frames.forEach((frame, index) => {
+    bilingual(frame.caption, `${field}.frames[${index}].caption`);
+    for (const line of [frame.line].flat()) require(line >= 1 && line <= lines, `${field}.frames[${index}].line`, `no line ${line}`);
+  });
+}
+
+for (const entry of walkthroughs) require(Object.hasOwn(exercises, entry.id), 'exercises ' + entry.id, 'missing entry');
+for (const [id, items] of Object.entries(exercises)) {
+  require(walkthroughs.some(entry => entry.id === id), 'exercises ' + id, 'unknown walkthrough');
+  for (const item of items) for (const key of ['title', 'prompt', 'hint']) bilingual(item[key], `exercise ${id}/${item.id}.${key}`);
+}
+const extraNoteIds = new Set(extraNotes.map(entry => entry.id));
+for (const entry of extraNotes) {
+  require(!lessonIds.has(entry.id), 'note page ' + entry.id, 'shares an ID with a lesson');
+  require(Object.hasOwn(noteCards, entry.id), 'note page ' + entry.id, 'has no cards');
+  for (const key of ['title', 'goal']) bilingual(entry[key], `note page ${entry.id}.${key}`);
+}
+for (const [id, cards] of Object.entries(noteCards)) {
+  require(lessonIds.has(id) || extraNoteIds.has(id), 'note cards ' + id, 'unknown lesson or note page');
+  cards.forEach((card, index) => {
+    for (const key of ['title', 'note']) bilingual(card[key], `note cards ${id}[${index}].${key}`);
+    for (const key of ['code', 'output']) text(card[key], `note cards ${id}[${index}].${key}`);
+  });
+}
 
 const page = readFileSync(new URL('../app/page.tsx', import.meta.url), 'utf8');
 for (const match of page.matchAll(/href="(\/projects\/[^"]+)"/g)) download(match[1].slice(1), 'literal project download');
@@ -143,5 +179,5 @@ if (errors.length) {
   for (const error of errors) console.error(error);
   process.exitCode = 1;
 } else {
-  console.log(`Checked ${lessons.length} bilingual lessons, ${projects.length} projects, ${videos.length} videos and ${tracebacks.length} traceback entries.`);
+  console.log(`Checked ${lessons.length} bilingual lessons, ${projects.length} projects, ${videos.length} videos, ${walkthroughs.length} code walkthroughs, ${Object.values(noteCards).flat().length} note cards, ${Object.values(exercises).flat().length} exercises and ${tracebacks.length} traceback entries.`);
 }
