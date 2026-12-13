@@ -18,7 +18,7 @@ export function Home() {
         </p>
         {next && (
           <Link to={`/lesson/${next.id}`} className="mt-8 inline-flex h-12 items-center rounded-lg bg-dot px-6 font-semibold text-page transition-colors hover:bg-call">
-            Start learning
+            {done === 0 ? 'Start learning' : done === lessons.length ? 'Watch again' : `Continue: ${next.title}`}
           </Link>
         )}
       </section>
