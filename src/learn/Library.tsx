@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Bookmark, Check, ChevronRight, Code2, Search, Terminal, X } from 'lucide-react';
+import Link from 'next/link';
+import { Bookmark, Check, ChevronRight, Code2, Search, X } from 'lucide-react';
 import { chapters, first, sections, videos, type Lesson, type Video } from '../../content/course';
 import { deeper } from '../../content/deeper';
 import { LessonWorkspace } from './LessonWorkspace';
@@ -28,8 +29,6 @@ import { IndexPicture } from './IndexPicture';
 import { NotebookPage } from './NotebookPage';
 import { extraNotes, noteCards } from '../../content/note-cards';
 import { CodeWalkthrough } from './CodeWalkthrough';
-import { WatchGrid, WatchHero } from './WatchGrid';
-import { WatchPage } from './WatchPage';
 import { PracticePage } from './PracticePage';
 import { exercises } from '../../content/exercises';
 import { walkthroughs, walkthroughsFor } from '../../content/walkthroughs';
@@ -118,7 +117,7 @@ export default function Home() {
   const project = page === 'project' ? projectList.find(p => p.id === id) : undefined;
   const traceback = page === 'notes' && id === 'error' ? tracebacks.find(entry => entry.id === part) : undefined;
   const note = page === 'notes' && id ? lessons.find(l => l.id === id) : undefined;
-  const watched = page === 'watch' || page === 'practice' ? walkthroughs.find(item => item.id === id) : undefined;
+  const watched = page === 'practice' ? walkthroughs.find(item => item.id === id) : undefined;
   const exercise = page === 'practice' && watched ? exercises[watched.id].find(item => item.id === part) ?? exercises[watched.id][0] : undefined;
   const extraNote = page === 'notes' ? extraNotes.find(item => item.id === id) : undefined;
   const video = videoList.find(v => v.lesson === lesson?.id);
@@ -149,17 +148,11 @@ export default function Home() {
     } catch { setMessage('Saved study data could not be read.'); }
     sync();
     setReady(true);
-    const shortcuts = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
-        event.preventDefault(); setSearch(true);
-      }
-    };
     window.addEventListener('hashchange', sync);
-    window.addEventListener('keydown', shortcuts);
     return () => {
+      document.documentElement.lang = 'en';
       history.scrollRestoration = previousRestoration;
       window.removeEventListener('hashchange', sync);
-      window.removeEventListener('keydown', shortcuts);
     };
   }, []);
   useLayoutEffect(() => {
@@ -271,12 +264,11 @@ export default function Home() {
     const exercise = lessons.find(lesson => lesson.id === id);
     return exercise ? [exercise] : [];
   });
-  return <>
-    <header className="header"><div className="header-inner">
-      <a className="brand" href="#"><span className="brand-icon"><Terminal size={17} /></span><span>Py<span className="brand-muted">Flow</span></span></a>
-      <nav aria-label={t('Main navigation')}>{[['Learn', 'learn'], ['Tutorials', 'tutorials'], ['Notes', 'notes'], ['Projects', 'projects']].map(([label, path]) =>
-        <a key={path} data-active={page === path || (path === 'learn' && (!page || page === 'lesson' || page === 'watch' || page === 'practice')) || (path === 'projects' && page === 'project')} href={'#' + path}>{t(label)}</a>)}</nav>
-      <button className="search-trigger" aria-label={t('Search')} onClick={() => { setQuery(''); setSearch(true); }}><Search size={17} /><span>{t('Search')}</span><kbd>⌘ K</kbd></button>
+  return <div className="library">
+    <header className="library-nav"><div className="container">
+      <nav aria-label={t('Learn')}><Link href="/learn">{language === 'ru' ? 'Анимации' : 'Animated'}</Link>{[['Lessons', ''], ['Tutorials', 'tutorials'], ['Notes', 'notes'], ['Projects', 'projects']].map(([label, path]) =>
+        <a key={path} data-active={page === path || (path === '' && ['learn', 'lesson', 'practice'].includes(page)) || (path === 'projects' && page === 'project')} href={'#' + path}>{t(label)}</a>)}</nav>
+      <button className="search-trigger" aria-label={t('Search lessons and notes')} onClick={() => { setQuery(''); setSearch(true); }}><Search size={17} /></button>
       <div className="language-switch" role="group" aria-label={t('Language')}>
         <button type="button" lang="en" aria-label="English" aria-pressed={language === 'en'} onClick={() => changeLanguage('en')}>EN</button><span aria-hidden="true">/</span>
         <button type="button" lang="ru" aria-label="Русский" aria-pressed={language === 'ru'} onClick={() => changeLanguage('ru')}>RU</button>
@@ -284,8 +276,7 @@ export default function Home() {
     </div></header>
 
     {!page && <main className="container">
-      <WatchHero language={language} solved={study.solved ?? []} />
-      <div className="desk-heading"><h2>{t('Study desk')}</h2></div>
+      <div className="desk-heading"><h1>{t('Study desk')}</h1></div>
       <section className="study-session">
         <p className="eyebrow">{t(last ? 'Pick up where you left off' : 'Getting started')}</p>
         <h2>{last?.title ?? t('Write your first Python script')}</h2>
@@ -296,7 +287,7 @@ export default function Home() {
         <h2 id="path-title">{t('Learning path')}</h2>
         <ol>{stages.map(item => <li key={item.id}><a href={'#learn/' + item.id}>{item[language].title}<ChevronRight size={17} aria-hidden="true" /></a></li>)}</ol>
       </section>
-      <WatchGrid language={language} solved={study.solved ?? []} />
+      <ChapterList lessons={lessons} chapterNames={chapterNames} done={study.done} />
     </main>}
 
     {page === 'learn' && <main className="container inner-page narrow">
@@ -376,11 +367,6 @@ export default function Home() {
         <section id="notes" data-reading-section><h2>{t('Personal note')}</h2><p><a href={notebookURL(lesson.id)}>{t("Quick reference")}</a> · {lesson.topic}</p>{personal('lesson:' + lesson.id)}</section>
         <div className="lesson-actions"><button className="button secondary" aria-pressed={study.done.includes(lesson.id)} onClick={() => toggle('done', lesson.id)}><Check size={17} />{study.done.includes(lesson.id) ? t('Completed') : t('Mark complete')}</button>{next && <a className="button solid" href={lessonURL(next.id)}>{t('Next lesson')}</a>}</div>
       </article>
-    </main>}
-
-    {page === 'watch' && watched && <main className="container inner-page narrow">
-      <WatchPage key={watched.id} walkthrough={watched} language={language} code={study.drafts['watch:' + watched.id] ?? watched.code}
-        update={code => save({ drafts: { ...current.current.drafts, ['watch:' + watched.id]: code } })} />
     </main>}
 
     {watched && exercise && <main className="container inner-page narrow">
@@ -485,11 +471,11 @@ export default function Home() {
         }
       }} /><button aria-label={t('Close search')} onClick={() => setSearch(false)}><X size={19} /></button></div>
       <div className="search-results">{searchErrors.map(entry => <div key={entry.id}><a href={errorURL(entry.id)} onClick={() => setSearch(false)}>{entry.id}</a></div>)}{searchLessons.map(l => <div key={l.id}><a href={lookup(l.id)} onClick={() => setSearch(false)}>{l.title}</a><a href={notebookURL(l.id)} onClick={() => setSearch(false)}>{t('Notes')} · {l.topic}</a></div>)}
-      {searchWatch.map(item => <div key={item.id}><a href={'#watch/' + item.id} onClick={() => setSearch(false)}>{language === 'ru' ? 'Смотреть по шагам' : 'Watch it run'} · {item.title[language]}</a></div>)}
+      {searchWatch.map(item => <div key={item.id}><Link href={'/learn/' + item.id}>{language === 'ru' ? 'Смотреть по шагам' : 'Watch it run'} · {item.title[language]}</Link></div>)}
       {searchExtraNotes.map(entry => <div key={entry.id}><a href={notebookURL(entry.id)} onClick={() => setSearch(false)}>{t('Notes')} · {entry.title[language]}</a></div>)}
       {searchProjects.map(p => <div key={p.id}><a href={'#project/' + p.id} onClick={() => setSearch(false)}>{p.title}</a></div>)}
       {searchVideos.map(v => <div key={v.code}><a href={lessonURL(v.lesson, 'watch') + '/lookup'} onClick={() => setSearch(false)}>{v.title}</a></div>)}
       {!searchLessons.length && !searchProjects.length && !searchVideos.length && !searchErrors.length && !searchExtraNotes.length && !searchWatch.length && <p>{t('No matches found.')}</p>}</div>
     </dialog>
-  </>;
+  </div>;
 }

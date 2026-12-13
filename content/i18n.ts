@@ -4,7 +4,7 @@ export const languageKey = 'python-in-plain-sight-language';
 export const ruChapters = ['Первые шаги', 'Python на каждый день', 'Решение задач', 'Работа с данными', 'Поддерживаемый код', 'Продвинутый Python', 'Анализ данных', 'Машинное обучение'];
 
 export const ruInterface: Record<string, string> = {
-  'Main navigation': 'Основная навигация', 'Learn': 'Уроки', 'Tutorials': 'Видео', 'Notes': 'Заметки', 'Projects': 'Проекты',
+  'Main navigation': 'Основная навигация', 'Learn': 'Обучение', 'Lessons': 'Уроки', 'Tutorials': 'Видео', 'Notes': 'Заметки', 'Projects': 'Проекты',
   'Search': 'Поиск', 'Language': 'Сменить язык', 'Study desk': 'Учебный стол', 'Curriculum': 'Программа курса',
   'Pick up where you left off': 'Продолжите с того же места', 'Getting started': 'Первые шаги',
   'Continue': 'Продолжить', 'Start lesson': 'Начать урок', 'Course progress': 'Прогресс в курсе',

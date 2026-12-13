@@ -1,56 +1,43 @@
-.notebook-page{
-  --nb-paper:#fdf8ec;--nb-rule:#e8e1cf;--nb-margin:#e57373;--nb-ink:#26304a;--nb-red:#9b1c1c;--nb-navy:#1e3a8a;
-  --nb-mark:#fff59d;--nb-card:#9fb7d9;--nb-edge:#3b5ba5;
-  --nb-hand:'Kalam','Caveat',cursive;--nb-title:'Caveat',cursive;--nb-serif:'EB Garamond',Georgia,serif;--nb-type:'Courier Prime','Courier New',monospace;
-  position:relative;margin-top:16px;padding:18px 26px 30px 66px;border:1px solid var(--nb-rule);border-radius:6px;color:var(--nb-ink);
-  background:linear-gradient(to right,transparent 46px,var(--nb-margin) 46px,var(--nb-margin) 48px,transparent 48px),
-    repeating-linear-gradient(var(--nb-paper),var(--nb-paper) 27px,var(--nb-rule) 27px,var(--nb-rule) 28px);
-  box-shadow:0 3px 14px #4a3f1c1c}
-.notebook-header{display:flex;justify-content:space-between;gap:12px;max-width:none;margin-bottom:10px;font:700 italic 1.15rem/1.3 var(--nb-title)}
-.notebook-header span:last-child{color:var(--nb-red)}
-.notebook-page .notebook-header+h1{margin:6px 0 14px;font:700 clamp(2rem,7vw,2.9rem)/1.3 var(--nb-title);letter-spacing:0}
-.notebook-page h1 span{padding:0 .25em;background:linear-gradient(transparent 12%,var(--nb-mark) 12%,var(--nb-mark) 86%,transparent 86%);border-bottom:3px solid var(--nb-navy);box-decoration-break:clone}
-.notebook-goal{font:1.1rem/28px var(--nb-hand)}
-.note-card{margin:0 0 20px;padding:14px 16px 10px;border:1.5px dashed var(--nb-card);border-left:3px solid var(--nb-edge);border-radius:7px;background:#fffdf6d9}
-.note-card h3{margin:0 0 4px;font:italic 600 1.35rem/1.25 var(--nb-serif);letter-spacing:0;color:var(--nb-navy)}
-.note-line{margin-bottom:10px;color:var(--nb-red);font:italic 1rem/1.4 var(--nb-hand)}
-.note-boxes{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px}
-.note-boxes>div{min-width:0;padding:8px 11px;border:1px solid #cfd2da;border-radius:5px;background:#fffffd}
-.note-boxes .note-output{border:1.5px dotted #8fa3c4;background:#f1f5fb}
-.note-boxes h4{margin:0 0 5px;font:700 .95rem/1.2 var(--nb-title);color:var(--nb-edge)}
-.note-boxes pre{margin:0;padding:0;background:none;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.45 var(--nb-type);color:var(--nb-ink)}
-.note-boxes pre[data-failed=true]{color:#b3261e}
-.note-actions{display:flex;gap:14px;margin:8px 0 0}
-.note-actions button{display:inline-flex;align-items:center;gap:5px;min-height:30px;padding:3px 10px;border:1px solid var(--nb-card);border-radius:99px;background:#fff;color:var(--nb-navy);font-size:.84rem;font-weight:600}
-.note-actions .note-try{padding-inline:2px;border:0;background:none;text-decoration:underline;text-underline-offset:3px}
-.notebook-rest{margin-top:26px}
-.notebook-rest>p{font-family:var(--nb-hand);font-size:1.05rem}
-.notebook-rest h2{font:700 1.7rem/1.2 var(--nb-title);letter-spacing:0;color:var(--nb-navy)}
-.notebook-rest .personal textarea{border:1px dashed var(--nb-card);background:#fffef8;font:1.05rem/28px var(--nb-hand)}
-@media(max-width:559px){
-  .notebook-page{padding:14px 12px 22px 26px;background:linear-gradient(to right,transparent 13px,var(--nb-margin) 13px,var(--nb-margin) 14px,transparent 14px),
-    repeating-linear-gradient(var(--nb-paper),var(--nb-paper) 27px,var(--nb-rule) 27px,var(--nb-rule) 28px)}
-  .note-boxes{grid-template-columns:minmax(0,1fr)}
-  .note-card{padding:12px 12px 8px}
+.library{
+  .notebook-page{position:relative;margin-top:16px}
+  .notebook-header{display:flex;justify-content:space-between;gap:12px;max-width:none;margin-bottom:10px;font:500 12px/1.4 var(--mono);color:var(--soft)}
+  .notebook-goal{color:var(--soft)}
+  .note-card{margin:0 0 20px;padding:14px 16px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+  .note-card h3{margin:0 0 4px;font-size:16px}
+  .note-line{margin-bottom:12px;color:var(--soft)}
+  .note-boxes{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px}
+  .note-boxes>div{min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--raised)}
+  .note-boxes .note-output{background:var(--bg)}
+  .note-boxes h4{margin:0 0 5px;font-size:12px;font-weight:500;color:var(--soft)}
+  .note-boxes pre{margin:0;padding:0;background:none;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.6 var(--mono);color:var(--ink)}
+  .note-boxes pre[data-failed=true]{color:var(--bad)}
+  .note-actions{display:flex;gap:14px;margin:8px 0 0}
+  .note-actions button{display:inline-flex;align-items:center;gap:5px;min-height:30px;padding:3px 10px;border:1px solid var(--line);border-radius:8px;background:var(--raised);color:var(--ink);font-size:.84rem;font-weight:600}
+  .note-actions .note-try{padding-inline:2px;border:0;background:none;text-decoration:underline;text-underline-offset:3px}
+  .notebook-rest{margin-top:26px}
+  @media(max-width:559px){
+    .note-boxes{grid-template-columns:minmax(0,1fr)}
+    .note-card{padding:12px 12px 8px}
+  }
+  .note-shelf{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:6px 0 10px}
+  .note-shelf .desk-card{padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+  .note-shelf .desk-card h2{margin:0 0 4px}
+  .note-shelf .desk-card p{margin:0;font-size:.9rem}
+  .note-pages{display:flex;align-items:flex-start;overflow:auto hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+  .note-pages::-webkit-scrollbar{display:none}
+  .note-sheet{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always}
+  .note-dots{display:flex;align-items:center;justify-content:center;gap:2px}
+  .note-dots button{display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;background:none;color:var(--accent-ink)}
+  .note-dots button:disabled{cursor:default;opacity:.3}
+  .note-dot::before{content:'';width:9px;height:9px;border-radius:50%;background:var(--line)}
+  .note-dot[aria-current=page]::before{background:var(--accent-ink);transform:scale(1.25)}
+  @media(prefers-reduced-motion:no-preference){.note-pages{transition:height .25s ease}}
 }
-.note-shelf{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:6px 0 10px}
-.note-shelf .desk-card{padding:14px 16px;border:1.5px dashed #9fb7d9;border-left:3px solid #3b5ba5;background:#fdf8ec}
-.note-shelf .desk-card h2{margin:0 0 4px}
-.note-shelf .desk-card p{margin:0;font-size:.9rem}
-.note-pages{display:flex;align-items:flex-start;overflow:auto hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
-.note-pages::-webkit-scrollbar{display:none}
-.note-sheet{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always}
-.note-dots{display:flex;align-items:center;justify-content:center;gap:2px}
-.note-dots button{display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;background:none;color:var(--nb-navy)}
-.note-dots button:disabled{cursor:default;opacity:.3}
-.note-dot::before{content:'';width:9px;height:9px;border-radius:50%;background:#b9c3d9}
-.note-dot[aria-current=page]::before{background:var(--nb-navy);transform:scale(1.25)}
-@media(prefers-reduced-motion:no-preference){.note-pages{transition:height .25s ease}}
 @media print{
   body:has(.notebook-page){background:none}
-  body:has(.notebook-page) :is(.header,.site-footer,.notebook-page~*,main>a),.note-actions,.note-dots,#note-editor,.notebook-rest .personal :is(button,small){display:none}
-  .notebook-page{margin:0;border:0;box-shadow:none;print-color-adjust:exact;-webkit-print-color-adjust:exact}
-  .note-pages{display:block;height:auto!important;overflow:visible}
-  .note-card{break-inside:avoid}
-  .inner-page:has(.notebook-page){width:100%;max-width:none;padding:0}
+  body:has(.notebook-page) :is(.library-nav,.site-footer,.notebook-page~*,main>a),.note-actions,.note-dots,#note-editor,.notebook-rest .personal :is(button,small){display:none}
+  .library .notebook-page{margin:0;border:0;box-shadow:none;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  .library .note-pages{display:block;height:auto!important;overflow:visible}
+  .library .note-card{break-inside:avoid}
+  .library .inner-page:has(.notebook-page){width:100%;max-width:none;padding:0}
 }

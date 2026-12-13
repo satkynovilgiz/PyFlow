@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useState } from 'react';
 import { Check, Square } from 'lucide-react';
 import type { Exercise } from '../../content/exercises';
@@ -45,7 +46,7 @@ export function PracticePage({ walkthrough, exercises, exercise, language, code,
     if (answer.status === 'graded' && !answer.failure && answer.results.every(result => result.passed)) onSolved();
   }
   return <>
-    <a href={'#watch/' + walkthrough.id}>{walkthrough.title[language]}</a>
+    <Link href={'/learn/' + walkthrough.id}>{walkthrough.title[language]}</Link>
     <h1>{exercise.title[language]}</h1>
     <nav className="exercise-tabs" aria-label={ru ? 'Задания' : 'Exercises'}>{exercises.map((item, index) =>
       <a key={item.id} href={`#practice/${walkthrough.id}/${item.id}`} aria-current={item === exercise ? 'page' : undefined}>
