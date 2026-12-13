@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "check:content": "node --experimental-strip-types scripts/check-content.mjs",
+    "verify-problems": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/verify-problems.mjs",
     "test:lessons": "node --experimental-strip-types --test tests/*.test.mjs",
     "test:projects": "python3 -m unittest discover -s tests && python3 public/projects/spending/test_report.py",
     "test:browser": "playwright test",
