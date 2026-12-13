@@ -1,24 +1,26 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
-import '../styles/library.css';
-import '../styles/walkthrough.css';
-import '../styles/notebook.css';
-import '../styles/exercises.css';
+import '../styles/app.css';
+import { AppShell } from '../components/AppShell';
+import { ProblemsProvider } from '../components/Problems';
+import { themeScript } from '../components/theme-script';
+import { problemMeta } from '../problems';
 
 // The build drops external @import rules from CSS, so the fonts are linked here.
-const fonts = 'https://fonts.googleapis.com/css2?' + [
-  'Inter:wght@400;500;600;650;700;750', 'JetBrains+Mono:wght@400;600', 'Caveat:wght@500;700', 'Kalam:wght@400;700',
-  'EB+Garamond:ital,wght@0,400;0,600;1,400;1,600', 'Courier+Prime',
-].map(family => 'family=' + family + '&').join('') + 'display=swap';
+const fonts = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap';
 
 export const metadata: Metadata = {
-  title: 'PyFlow',
-  description: 'Learn Python by watching it run.',
+  title: { default: 'PyFlow', template: '%s · PyFlow' },
+  description: 'Practice Python from your first loop to dynamic programming, right in the browser.',
 };
+export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover' };
 
 export default function Layout({ children }: { children: ReactNode }) {
-  return <html lang="en"><head>
+  return <html lang="en" suppressHydrationWarning><head>
+    <script dangerouslySetInnerHTML={{ __html: themeScript }} />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
     <link rel="stylesheet" href={fonts} />
-  </head><body>{children}</body></html>;
+  </head><body>
+    <ProblemsProvider problems={problemMeta}><AppShell>{children}</AppShell></ProblemsProvider>
+  </body></html>;
 }

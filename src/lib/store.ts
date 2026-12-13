@@ -41,7 +41,7 @@ export const useReady = () => useSyncExternalStore(never, () => true, () => fals
 export function updateProgress(patch: Partial<Progress>) { saveProgress({ ...snapshot(), ...patch }); }
 export function updateProblem(slug: string, patch: Partial<ProblemRecord>) {
   const progress = snapshot();
-  saveProgress({ ...progress, problems: { ...progress.problems, [slug]: { tries: 0, submissions: [], ...progress.problems[slug], ...patch } } });
+  saveProgress({ ...progress, problems: { ...progress.problems, [slug]: { ...(progress.problems[slug] ?? { tries: 0, submissions: [] }), ...patch } } });
 }
 export function submitAttempt(slug: string, submission: Submission, problems: ProblemMeta[]): Reward {
   const { progress, reward } = recordSubmission(snapshot(), slug, submission, problems);
