@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { RunResult } from '../lib/pyodide';
 import { usePython } from '../lib/usePython';
 import type { NoteCardData } from '../notes/types';
@@ -14,6 +15,24 @@ const problem = (result: RunResult): string | null => {
 };
 
 const box = 'min-w-0 overflow-x-auto rounded p-3 font-mono text-[12px] leading-5 sm:text-[13px]';
+
+function CopyButton({ text, title }: { text: string; title: string }) {
+  const [label, setLabel] = useState('Copy');
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setLabel('Copied');
+    } catch {
+      setLabel('Failed');
+    }
+    setTimeout(() => setLabel('Copy'), 1500);
+  };
+  return (
+    <button type="button" onClick={copy} aria-label={`${label} ${title}`} className="min-w-12 text-right text-xs font-medium text-[#3b5ba5] hover:underline print:hidden">
+      {label}
+    </button>
+  );
+}
 
 export function NoteCard({ card }: { card: NoteCardData }) {
   const { chunks, state, busy, run, stop } = usePython();
@@ -36,7 +55,10 @@ export function NoteCard({ card }: { card: NoteCardData }) {
       <p className="mt-1 font-note text-[15px] leading-6 text-[#c62828] italic">{card.note}</p>
       <div className="mt-3 grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-2">
         <div className="flex min-w-0 flex-col">
-          <h4 className="mb-1 text-xs font-semibold text-[#3b5ba5]">Python Code</h4>
+          <div className="mb-1 flex items-baseline justify-between">
+            <h4 className="text-xs font-semibold text-[#3b5ba5]">Python Code</h4>
+            <CopyButton text={card.code} title={card.title} />
+          </div>
           <pre tabIndex={0} className={`${box} flex-1 border border-[#c9c9c9] bg-white`}>{card.code}</pre>
         </div>
         <div className="flex min-w-0 flex-col">
