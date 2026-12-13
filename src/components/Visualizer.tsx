@@ -56,6 +56,13 @@ export function Visualizer({ lesson, onFinish }: Props) {
     return () => clearTimeout(timer);
   }, [playing, index, last, speed, move]);
 
+  // Do not play on while nobody is looking.
+  useEffect(() => {
+    const onHide = () => { if (document.hidden) setPlaying(false); };
+    document.addEventListener('visibilitychange', onHide);
+    return () => document.removeEventListener('visibilitychange', onHide);
+  }, []);
+
   useEffect(() => {
     if (index === last) onFinish?.();
   }, [index, last, onFinish]);
