@@ -96,5 +96,18 @@ export const dictionaries: Lesson = {
       hint: 'Use a comprehension over data.items() and write value: key.',
       solution: 'def flip(data):\n    return {value: key for key, value in data.items()}\n',
     },
+    {
+      id: 'cheapest-item',
+      title: 'Find the cheapest',
+      prompt: 'prices maps item names to prices. Write cheapest(prices) so it returns the name with the lowest price. There is always at least one item.',
+      starter: 'def cheapest(prices):\n    pass\n',
+      tests: [
+        { call: 'cheapest({"tea": 3, "jam": 2, "pie": 8})', expected: '"jam"' },
+        { call: 'cheapest({"gum": 1})', expected: '"gum"' },
+        { call: 'cheapest({"a": 5, "b": 4.5})', expected: '"b"' },
+      ],
+      hint: 'min takes a key, just like sorted. prices.get turns a name into its price.',
+      solution: 'def cheapest(prices):\n    return min(prices, key=prices.get)\n',
+    },
   ],
 };
