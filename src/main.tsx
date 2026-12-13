@@ -19,7 +19,7 @@ createRoot(root).render(
   <StrictMode>
     <ErrorBoundary>
     <BrowserRouter>
-      <Suspense>
+      <Suspense fallback={<p role="status" className="p-6 text-muted">Loading...</p>}>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/lesson/:id" element={<LessonPage />} />
