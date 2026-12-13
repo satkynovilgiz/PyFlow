@@ -19,6 +19,20 @@ function Carousel({ topic }: { topic: NoteTopic }) {
     element.scrollTo({ left: next * element.clientWidth, behavior: smooth ? 'smooth' : 'auto' });
   };
 
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      // Inside a code box the arrows scroll the code.
+      if (event.target instanceof Element && event.target.closest('pre')) return;
+      if (event.key === 'ArrowRight' && page < count - 1) goTo(page + 1);
+      else if (event.key === 'ArrowLeft' && page > 0) goTo(page - 1);
+      else return;
+      event.preventDefault();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [page, count]);
+
   const arrow = 'flex size-11 items-center justify-center rounded-full text-2xl text-[#3b5ba5] transition-colors enabled:hover:bg-[#3b5ba5]/10 disabled:opacity-30';
 
   return (
