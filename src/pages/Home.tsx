@@ -42,7 +42,10 @@ export function Home() {
                 )}
               </span>
               <span className="mt-2 text-lg font-semibold">{lesson.title}</span>
-              <span className="mt-1.5 text-sm leading-6 text-muted">{lesson.summary}</span>
+              <span className="mt-1.5 mb-4 text-sm leading-6 text-muted">{lesson.summary}</span>
+              <span className="mt-auto text-xs text-muted">
+                {lesson.exercises.filter((exercise) => progress.exercises.includes(exercise.id)).length} of {lesson.exercises.length} exercises solved
+              </span>
             </Link>
           </li>
         ))}
