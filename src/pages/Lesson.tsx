@@ -17,6 +17,7 @@ export function LessonPage() {
   if (!lesson) return <NotFound />;
   const solved = lesson.exercises.filter((exercise) => done.includes(exercise.id)).length;
   const exercise = lesson.exercises.find((item) => !done.includes(item.id)) ?? lesson.exercises[0];
+  const previous = lessons[lessons.indexOf(lesson) - 1];
   const next = lessons[lessons.indexOf(lesson) + 1];
   return (
     <Page title={lesson.title}>
@@ -30,8 +31,11 @@ export function LessonPage() {
           <Link to={`/practice/${exercise.id}`} className="inline-flex h-12 items-center rounded-lg bg-dot px-6 font-semibold text-page transition-colors hover:bg-call">Practice</Link>
         )}
         <span className="text-sm text-muted">{solved} of {lesson.exercises.length} exercises solved</span>
-        {next && <Link to={`/lesson/${next.id}`} className="py-3 text-call hover:underline sm:ml-auto">Next: {next.title}</Link>}
       </div>
+      <nav aria-label="Other lessons" className="mt-10 flex flex-wrap justify-between gap-x-6 border-t border-line pt-3">
+        {previous && <Link to={`/lesson/${previous.id}`} className="py-3 text-call hover:underline">Previous: {previous.title}</Link>}
+        {next && <Link to={`/lesson/${next.id}`} className="ml-auto py-3 text-call hover:underline">Next: {next.title}</Link>}
+      </nav>
     </Page>
   );
 }
