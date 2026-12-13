@@ -30,6 +30,11 @@ export function Playground({ id, initialCode, tests, onSubmitted, onRunStart, ch
     saveDraft(id, next === initialCode ? null : next);
   };
 
+  const start = () => {
+    onRunStart?.();
+    void run(code);
+  };
+
   const submit = async () => {
     onRunStart?.();
     const result = await run(code, tests);
@@ -37,7 +42,16 @@ export function Playground({ id, initialCode, tests, onSubmitted, onRunStart, ch
   };
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-line bg-panel">
+    <div
+      className="overflow-hidden rounded-2xl border border-line bg-panel"
+      onKeyDownCapture={(event) => {
+        if (event.key !== 'Enter' || !(event.ctrlKey || event.metaKey)) return;
+        // Caught before the editor, which would add a line.
+        event.preventDefault();
+        event.stopPropagation();
+        if (!busy) start();
+      }}
+    >
       <div className="flex items-center gap-2 border-b border-line px-4 py-2.5">
         <span className="font-mono text-[13px] text-muted">main.py</span>
         <button
@@ -52,7 +66,7 @@ export function Playground({ id, initialCode, tests, onSubmitted, onRunStart, ch
           <button type="button" onClick={stop} className={`${button} border border-error text-error hover:bg-error/10`}>Stop</button>
         ) : (
           <>
-            <button type="button" onClick={() => { onRunStart?.(); void run(code); }} className={`${button} ${tests ? 'border border-box-line hover:bg-box' : 'bg-dot text-page hover:bg-call'}`}>Run</button>
+            <button type="button" onClick={start} title="Ctrl + Enter" className={`${button} ${tests ? 'border border-box-line hover:bg-box' : 'bg-dot text-page hover:bg-call'}`}>Run</button>
             {tests && <button type="button" onClick={submit} className={`${button} bg-dot text-page hover:bg-call`}>Submit</button>}
           </>
         )}
