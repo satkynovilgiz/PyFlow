@@ -121,6 +121,7 @@ export function Visualizer({ lesson, onFinish }: Props) {
         />
         <span className="font-mono text-xs text-muted tabular-nums">{index + 1} / {steps.length}</span>
       </div>
+      <p className="mt-1 hidden text-xs text-muted [@media(hover:hover)]:block">Keyboard: Space to play or pause, ← and → to step</p>
     </section>
   );
 }
