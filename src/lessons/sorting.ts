@@ -4,8 +4,8 @@ const code = `words = ["pear", "fig", "banana", "kiwi"]
 print(sorted(words))
 print(sorted(words, key=len))
 
-by_second = sorted(words, key=lambda w: w[1])
-print(by_second)`;
+second = sorted(words, key=lambda w: w[1])
+print(second)`;
 
 const words = ['pear', 'fig', 'banana', 'kiwi'];
 const asList = (order: number[]) => `[${order.map((i) => `'${words[i]}'`).join(', ')}]`;
@@ -49,7 +49,7 @@ const takeSteps = (sort: Sort, captions: string[], expressions?: Expression[]): 
     caption: captions[k] ?? '',
   }));
 
-const result = { name: 'by_second', value: asList(second.order) };
+const result = { name: 'second', value: asList(second.order) };
 
 const steps: Step[] = [
   { line: 1, rows: [wordsRow(null)], caption: 'words is a list in no special order' },

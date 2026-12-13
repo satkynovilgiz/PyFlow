@@ -25,5 +25,21 @@ How steps animate:
 
 - A box keeps its place while its `id` stays the same. A new `id` fades in.
 - A new box with state `kept` flies out of the last expression when that expression is also `kept`.
+- A box with `from` flies out of the box with that id instead.
+- `heading` is the large expression at the top, and `columns` draws rows as pairs with a yellow frame around the active one.
 - Expressions are drawn above the last row, so put the result row last.
 - The panel reserves room for the largest step, so it does not change size while playing.
+
+## Add an exercise or a note
+
+Exercises are part of their lesson, in `exercises`. Each one needs an id that no other exercise uses, and its page is `/practice/<id>`. Both sides of a test are Python expressions that are compared with `==`. All the tests run in order against one run of the learner's code.
+
+Notes are in `src/notes/`, one file per topic. Add new topics to the list in `src/notes/index.ts`. Cards are shown two to a page.
+
+## Check the content
+
+```sh
+npm run check
+```
+
+This needs Python 3.9 or newer. It runs every lesson, exercise solution and note with real Python and reports anything that differs from what the site shows.

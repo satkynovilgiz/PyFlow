@@ -80,7 +80,7 @@ function ColumnsView({ rows, active, ghost, forward = false }: ColumnProps) {
             {!ghost && active === i && (
               <motion.div
                 layoutId="column-frame"
-                transition={{ type: 'spring', stiffness: 320, damping: 32 }}
+                transition={{ duration: 0.3, ease: 'easeOut' }}
                 className="absolute inset-0 rounded-xl border-2 border-active bg-active-bg/40 shadow-[0_0_18px_rgba(229,217,122,0.3)]"
               />
             )}

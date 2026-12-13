@@ -9,7 +9,8 @@ ages["cy"] = 42
 for name, age in ages.items():
     print(name, age)
 
-older = {n: a for n, a in ages.items() if a > 30}
+older = {n: a for n, a in ages.items()
+         if a > 30}
 print(older)`;
 
 const people: [string, number][] = [['ana', 31], ['ben', 25], ['cy', 42]];
@@ -54,7 +55,7 @@ const steps: Step[] = [
     line: 9, ...withOlder(i, i + 1), expressions: test(age), printed: [...looked, ...listed],
     caption: age > 30 ? `${age} is over 30: keep "${name}": ${age}` : `${age} is not over 30: skip "${name}"`,
   })),
-  { line: 10, ...withOlder(null, 3), expressions: [{ text: 'if a > 30', state: 'dim' }], printed: [...looked, ...listed, result], caption: 'older has two pairs. ages still has three.' },
+  { line: 11, ...withOlder(null, 3), expressions: [{ text: 'if a > 30', state: 'dim' }], printed: [...looked, ...listed, result], caption: 'older has two pairs. ages still has three.' },
 ];
 
 export const dictionaries: Lesson = {

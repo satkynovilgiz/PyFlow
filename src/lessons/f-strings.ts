@@ -2,37 +2,37 @@ import type { Expression, Lesson, Row, Step, Variable } from './types';
 
 const code = `name = "Ana"
 price = 4.5
-count = 3
+qty = 3
 
 print(f"Hi {name}!")
-print(f"Total: {price * count:.2f}")
-print(f"{name:>6}|{count:03}")`;
+print(f"Total: {price * qty:.2f}")
+print(f"{name:>6}|{qty:03}")`;
 
-const vars: Variable[] = [{ name: 'name', value: "'Ana'" }, { name: 'price', value: '4.5' }, { name: 'count', value: '3' }];
+const vars: Variable[] = [{ name: 'name', value: "'Ana'" }, { name: 'price', value: '4.5' }, { name: 'qty', value: '3' }];
 const lines = ['Hi Ana!', 'Total: 13.50', '   Ana|003'];
 
 type Template = { id: string; line: number; parts: { text: string; value?: string }[] };
 
 const hi: Template = { id: 'hi', line: 5, parts: [{ text: 'Hi ' }, { text: '{name}', value: 'Ana' }, { text: '!' }] };
-const total: Template = { id: 'total', line: 6, parts: [{ text: 'Total: ' }, { text: '{price * count:.2f}', value: '13.50' }] };
-const wide: Template = { id: 'wide', line: 7, parts: [{ text: '{name:>6}', value: '   Ana' }, { text: '|' }, { text: '{count:03}', value: '003' }] };
+const total: Template = { id: 'total', line: 6, parts: [{ text: 'Total: ' }, { text: '{price * qty:.2f}', value: '13.50' }] };
+const wide: Template = { id: 'wide', line: 7, parts: [{ text: '{name:>6}', value: '   Ana' }, { text: '|' }, { text: '{qty:03}', value: '003' }] };
 
 const view = ({ id, line, parts }: Template, active: number | null, filled: number): { line: number; rows: Row[] } => ({
   line,
   rows: [
-    { name: 'f-string', boxes: parts.map((part, i) => ({ id: `${id}-${i}`, value: part.text, state: i === active ? 'active' : part.value ? 'default' : 'dim' })) },
+    { name: 'code', boxes: parts.map((part, i) => ({ id: `${id}-${i}`, value: part.text, state: i === active ? 'active' : part.value ? 'default' : 'dim' })) },
     { name: 'text', boxes: parts.slice(0, filled).map((part, i) => ({ id: `${id}-text-${i}`, value: part.value ?? part.text, state: 'kept', from: `${id}-${i}` })) },
   ],
 });
 
 const work = (text: string, state: Expression['state'] = 'kept'): Expression[] => [{ text, state }];
 const set = (count: number): Variable[] => vars.slice(0, count).map((v, i) => ({ ...v, highlight: i === count - 1 }));
-const blank: Row[] = [{ name: 'f-string', boxes: [] }];
+const blank: Row[] = [{ name: 'code', boxes: [] }];
 
 const steps: Step[] = [
   { line: 1, rows: blank, vars: set(1), caption: 'name holds a string' },
   { line: 2, rows: blank, vars: set(2), caption: 'price holds a decimal number' },
-  { line: 3, rows: blank, vars: set(3), caption: 'count holds a whole number' },
+  { line: 3, rows: blank, vars: set(3), caption: 'qty holds a whole number' },
   { ...view(hi, null, 0), vars, caption: 'The f lets you put code between curly braces' },
   { ...view(hi, 0, 1), vars, caption: 'Text outside the braces is copied as it is' },
   { ...view(hi, 1, 2), vars, expressions: work('name -> Ana'), caption: '{name} is replaced by the value of name' },
