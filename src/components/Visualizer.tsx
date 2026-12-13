@@ -1,5 +1,5 @@
 import { MotionConfig } from 'framer-motion';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type CSSProperties } from 'react';
 import type { Lesson } from '../lessons/types';
 import { CodePane } from './CodePane';
 import { Controls, type Speed } from './Controls';
@@ -34,6 +34,11 @@ export function Visualizer({ lesson, onFinish }: Props) {
   const restart = () => {
     setPlaying(false);
     setPosition({ index: 0, forward: false });
+  };
+
+  const jump = (to: number) => {
+    setPlaying(false);
+    setPosition({ index: to, forward: to === index + 1 });
   };
 
   const toggle = useCallback(() => {
@@ -104,19 +109,16 @@ export function Visualizer({ lesson, onFinish }: Props) {
       />
 
       <div className="mt-4 flex items-center gap-3">
-        <div
-          role="progressbar"
+        <input
+          type="range"
           aria-label="Lesson step"
-          aria-valuemin={1}
-          aria-valuemax={steps.length}
-          aria-valuenow={index + 1}
-          className="h-1 flex-1 overflow-hidden rounded-full bg-line"
-        >
-          <div
-            className="h-full origin-left rounded-full bg-dot transition-transform duration-300"
-            style={{ transform: `scaleX(${(index + 1) / steps.length})` }}
-          />
-        </div>
+          min={1}
+          max={steps.length}
+          value={index + 1}
+          onChange={(event) => jump(Number(event.target.value) - 1)}
+          className="scrubber flex-1"
+          style={{ '--filled': `${last ? (index / last) * 100 : 100}%` } as CSSProperties}
+        />
         <span className="font-mono text-xs text-muted tabular-nums">{index + 1} / {steps.length}</span>
       </div>
     </section>
