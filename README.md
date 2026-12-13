@@ -1,0 +1,29 @@
+# PyFlow
+
+Learn Python by watching it run. Each lesson plays a short program one step at a time, then lets you edit and run it in the browser. There is no backend: Python runs in a Web Worker with Pyodide, and progress is saved in localStorage.
+
+## Setup
+
+You need Node.js 22 or newer.
+
+```sh
+npm install
+npm run dev
+```
+
+Open http://localhost:5173. `npm run build` type-checks the code and writes the site to `dist/`.
+
+The first time you press Run, Pyodide is downloaded from jsDelivr, so that needs an internet connection. The host must serve `index.html` for unknown paths, because pages like `/lesson/list-comprehensions` are handled in the browser.
+
+## Add a lesson
+
+1. Create `src/lessons/<name>.ts` and export a `Lesson`. The types, with notes on each field, are in `src/lessons/types.ts`, and `list-comprehensions.ts` is a full example.
+2. Write `steps`, one object per moment in the animation: the code `line` to highlight (starting at 1), the `rows` of boxes, and a `caption`. `expressions`, `vars`, `printed` and `markers` are optional.
+3. Add the lesson to the list in `src/lessons/index.ts`. The home page and the `/lesson/<id>` page pick it up from there.
+
+How steps animate:
+
+- A box keeps its place while its `id` stays the same. A new `id` fades in.
+- A new box with state `kept` flies out of the last expression when that expression is also `kept`.
+- Expressions are drawn above the last row, so put the result row last.
+- The panel reserves room for the largest step, so it does not change size while playing.
