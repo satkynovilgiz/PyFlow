@@ -1,3 +1,4 @@
+import { toPython } from '../lib/python-value.ts';
 import type { Compare, Difficulty, Json, Problem, Topic } from './types.ts';
 
 type Definition = {
@@ -14,13 +15,6 @@ type Definition = {
   solution: Problem['solution'];
   related?: string[];
 };
-
-export function toPython(value: Json): string {
-  if (value === null) return 'None';
-  if (typeof value === 'boolean') return value ? 'True' : 'False';
-  if (Array.isArray(value)) return `[${value.map(toPython).join(', ')}]`;
-  return JSON.stringify(value);
-}
 
 // Split on the commas between parameters, not the ones inside brackets such as dict[str, int].
 export function parameterNames(signature: string): string[] {
