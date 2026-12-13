@@ -85,5 +85,18 @@ export const fStrings: Lesson = {
       hint: 'The lesson used 03 for three digits. You need two.',
       solution: 'def clock(hours, minutes):\n    return f"{hours:02}:{minutes:02}"\n',
     },
+    {
+      id: 'receipt-line',
+      title: 'A line on a receipt',
+      prompt: 'Write receipt(item, price) so the item fills 10 characters from the left and the price fills 8 characters from the right, with two decimal places.',
+      starter: 'def receipt(item, price):\n    # "tea           2.50"\n    pass\n',
+      tests: [
+        { call: 'receipt("tea", 2.5)', expected: '"tea           2.50"' },
+        { call: 'receipt("cake", 12)', expected: '"cake         12.00"' },
+        { call: 'len(receipt("jam", 100))', expected: '18' },
+      ],
+      hint: '<10 pushes text to the left. The width goes before the decimals: >8.2f',
+      solution: 'def receipt(item, price):\n    return f"{item:<10}{price:>8.2f}"\n',
+    },
   ],
 };
