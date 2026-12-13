@@ -2,7 +2,7 @@ import { MotionConfig } from 'framer-motion';
 import { useCallback, useEffect, useState, type CSSProperties } from 'react';
 import type { Lesson } from '../lessons/types';
 import { CodePane } from './CodePane';
-import { Controls, type Speed } from './Controls';
+import { Controls, loadSpeed, saveSpeed, type Speed } from './Controls';
 import { PythonBadge } from './PythonBadge';
 import { VizPane } from './VizPane';
 
@@ -16,7 +16,7 @@ export function Visualizer({ lesson, onFinish }: Props) {
   const last = steps.length - 1;
   const [position, setPosition] = useState({ index: 0, forward: false });
   const [playing, setPlaying] = useState(false);
-  const [speed, setSpeed] = useState<Speed>(1);
+  const [speed, setSpeed] = useState<Speed>(loadSpeed);
   const { index, forward } = position;
 
   const move = useCallback((by: 1 | -1) => {
@@ -105,7 +105,7 @@ export function Visualizer({ lesson, onFinish }: Props) {
         onPrev={() => step(-1)}
         onToggle={toggle}
         onNext={() => step(1)}
-        onSpeed={setSpeed}
+        onSpeed={(next) => { setSpeed(next); saveSpeed(next); }}
       />
 
       <div className="mt-4 flex items-center gap-3">
