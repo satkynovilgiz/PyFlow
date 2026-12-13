@@ -57,6 +57,7 @@ export function NotesPage() {
   return (
     <div className="paper min-h-dvh text-[#2b2b2b]">
       <title>{`${topic.name} | PyFlow`}</title>
+      <a href="#content" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-dot focus:px-4 focus:py-2 focus:text-page">Skip to content</a>
       <div className="mx-auto max-w-[960px] pr-3 pb-12 pl-9 sm:pr-6 sm:pl-16">
         <header className="flex items-center justify-between gap-3 py-3 font-hand text-xl font-bold sm:text-2xl">
           <span>Python Handwritten Notes</span>
@@ -74,7 +75,7 @@ export function NotesPage() {
             </Link>
           ))}
         </nav>
-        <main>
+        <main id="content" tabIndex={-1} className="outline-none">
           <h1 className="my-5 font-hand text-4xl font-bold">
             <span className="border-b-[3px] border-[#3b5ba5] bg-[#fff59d] box-decoration-clone px-2">{topic.heading}</span>
           </h1>

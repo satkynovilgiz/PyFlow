@@ -12,6 +12,7 @@ export function Page({ title, children }: { title?: string; children: ReactNode 
   return (
     <>
       <title>{title ? `${title} | PyFlow` : 'PyFlow: learn Python by watching it run'}</title>
+      <a href="#content" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-dot focus:px-4 focus:py-2 focus:text-page">Skip to content</a>
       <header className="border-b border-line">
         <div className="mx-auto flex h-14 max-w-[1040px] items-center px-3 sm:px-6">
           <Link to="/" className="text-lg font-bold tracking-tight">Py<span className="text-dot">Flow</span></Link>
@@ -22,7 +23,7 @@ export function Page({ title, children }: { title?: string; children: ReactNode 
           </nav>
         </div>
       </header>
-      <main className="mx-auto max-w-[1040px] px-3 pb-20 sm:px-6">{children}</main>
+      <main id="content" tabIndex={-1} className="mx-auto max-w-[1040px] px-3 pb-20 outline-none sm:px-6">{children}</main>
     </>
   );
 }
