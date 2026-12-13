@@ -78,5 +78,18 @@ export const unpacking: Lesson = {
       hint: 'The star can go on the name in the middle: first, *inside, last = scores',
       solution: 'def middle(scores):\n    first, *inside, last = scores\n    return inside\n',
     },
+    {
+      id: 'split-name',
+      title: 'Last name first',
+      prompt: 'Write formal(name) so "Ada Lovelace" becomes "Lovelace, Ada". Middle names stay after the first name, so "Mary Ann Evans" becomes "Evans, Mary Ann".',
+      starter: 'def formal(name):\n    pass\n',
+      tests: [
+        { call: 'formal("Ada Lovelace")', expected: '"Lovelace, Ada"' },
+        { call: 'formal("Mary Ann Evans")', expected: '"Evans, Mary Ann"' },
+        { call: 'formal("A B C D")', expected: '"D, A B C"' },
+      ],
+      hint: 'Split the name, then put the star on the first part: *given, last = name.split()',
+      solution: 'def formal(name):\n    *given, last = name.split()\n    return f"{last}, {\' \'.join(given)}"\n',
+    },
   ],
 };
