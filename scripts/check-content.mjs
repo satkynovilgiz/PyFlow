@@ -164,7 +164,7 @@ for (const [id, cards] of Object.entries(noteCards)) {
   });
 }
 
-const page = readFileSync(new URL('../app/page.tsx', import.meta.url), 'utf8');
+const page = readFileSync(new URL('../src/learn/Library.tsx', import.meta.url), 'utf8');
 for (const match of page.matchAll(/href="(\/projects\/[^"]+)"/g)) download(match[1].slice(1), 'literal project download');
 for (const match of page.matchAll(/href="#([^"]+)"/g)) {
   const [route, id, part] = match[1].split('/');

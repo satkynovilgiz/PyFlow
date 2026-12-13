@@ -1,4 +1,4 @@
-import type { Language } from '../content/i18n';
+import type { Language } from '../../content/i18n';
 
 const labels: Record<string, string> = {
   meeting_id: 'ID встречи', date: 'Дата', event_type: 'Тип встречи', invited: 'Приглашено',

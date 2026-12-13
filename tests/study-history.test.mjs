@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { readStudy } from '../app/study-history.ts';
+import { readStudy } from '../src/learn/study-history.ts';
 import { sections } from '../content/course.ts';
 
 const parse = value => readStudy(value, ['functions', 'strings'], sections);

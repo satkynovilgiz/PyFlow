@@ -1,5 +1,5 @@
 import { compareOutput, visibleOutput } from './output-comparison';
-import type { Language } from '../content/i18n';
+import type { Language } from '../../content/i18n';
 
 export function OutputComparison({ language, guess, actual }: { language: Language; guess: string; actual: string }) {
   const ru = language === 'ru';

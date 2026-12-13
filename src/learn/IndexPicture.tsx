@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import type { Language } from '../content/i18n';
+import type { Language } from '../../content/i18n';
 import type { createListScene } from './listTilesScene';
 
 const items = ['notebook', 'pen', 'folder'];

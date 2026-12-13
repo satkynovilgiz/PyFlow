@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { translate, type Language } from '../content/i18n';
+import { translate, type Language } from '../../content/i18n';
 
 export function LessonWorkspace({ language, example, explanation, coding, exercise, deeper }: {
   language: Language;

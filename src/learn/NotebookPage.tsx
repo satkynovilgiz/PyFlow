@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ChevronLeft, ChevronRight, Play, Square } from 'lucide-react';
-import type { NoteCard } from '../content/note-cards';
-import { translate, type Language } from '../content/i18n';
+import type { NoteCard } from '../../content/note-cards';
+import { translate, type Language } from '../../content/i18n';
 import { askPython, stopPython } from './python-runner';
 
 const cardsPerPage = 2;

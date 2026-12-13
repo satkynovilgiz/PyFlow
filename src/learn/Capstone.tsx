@@ -1,6 +1,6 @@
-import type { Language } from '../content/i18n';
+import type { Language } from '../../content/i18n';
 
-import { capstoneDownloads } from '../content/projects';
+import { capstoneDownloads } from '../../content/projects';
 
 export function Capstone({ language }: { language: Language }) {
   const ru = language === 'ru';

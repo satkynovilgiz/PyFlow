@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
-import type { Cell, SceneItem } from '../content/walkthroughs/types';
-import type { Language } from '../content/i18n';
+import type { Cell, SceneItem } from '../../content/walkthroughs/types';
+import type { Language } from '../../content/i18n';
 
 type Columns = CSSProperties & { '--columns': number; '--cell': string };
 // Cells in a row share one width that fits the longest value.

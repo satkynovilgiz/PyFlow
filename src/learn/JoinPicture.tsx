@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { Language } from '../content/i18n';
+import type { Language } from '../../content/i18n';
 
 export function JoinPicture({ language, draft }: { language: Language; draft: string }) {
   const ru = language === 'ru';

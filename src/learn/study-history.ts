@@ -1,4 +1,4 @@
-import type { sections } from '../content/course';
+import type { sections } from '../../content/course';
 
 export type Section = keyof typeof sections;
 export type Position = { id: string; section: Section; offset: number };

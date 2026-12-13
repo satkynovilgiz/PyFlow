@@ -1,7 +1,7 @@
 import { Check } from 'lucide-react';
-import { exercises } from '../content/exercises';
-import { walkthroughs } from '../content/walkthroughs';
-import type { Language } from '../content/i18n';
+import { exercises } from '../../content/exercises';
+import { walkthroughs } from '../../content/walkthroughs';
+import type { Language } from '../../content/i18n';
 
 export const watchDone = (id: string, solved: string[]) => exercises[id].every(item => solved.includes(id + '/' + item.id));
 

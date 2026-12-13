@@ -1,6 +1,6 @@
 import { ChevronRight } from 'lucide-react';
-import { walkthroughs, type Walkthrough } from '../content/walkthroughs';
-import { translate, type Language } from '../content/i18n';
+import { walkthroughs, type Walkthrough } from '../../content/walkthroughs';
+import { translate, type Language } from '../../content/i18n';
 import { CodeWalkthrough } from './CodeWalkthrough';
 import { Playground } from './Playground';
 

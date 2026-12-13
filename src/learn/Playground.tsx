@@ -4,9 +4,9 @@ import { useEffect, useRef, useState } from 'react';
 import { Code2, Footprints, Play, RotateCcw, Square } from 'lucide-react';
 import { CodeWalkthrough } from './CodeWalkthrough';
 import { canTrace, traceWalkthrough, type Trace } from './trace-frames';
-import type { Walkthrough } from '../content/walkthroughs/types';
+import type { Walkthrough } from '../../content/walkthroughs/types';
 import { OutputComparison } from './OutputPrediction';
-import { errorHelp, translate, type Language } from '../content/i18n';
+import { errorHelp, translate, type Language } from '../../content/i18n';
 
 type RunResult = { status: 'message' | 'output' | 'traceback'; text: string; raw?: string };
 type TraceResult = { status: 'trace' } & Trace;

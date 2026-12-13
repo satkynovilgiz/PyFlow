@@ -1,5 +1,5 @@
-import { attendanceWeek, weekExample } from '../content/numpy-week';
-import type { Language } from '../content/i18n';
+import { attendanceWeek, weekExample } from '../../content/numpy-week';
+import type { Language } from '../../content/i18n';
 
 export function NumPyWeek({ language }: { language: Language }) {
   const ru = language === 'ru';

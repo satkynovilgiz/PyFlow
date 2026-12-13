@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { clubCsv, pandasSteps } from '../content/club-events';
-import type { Language } from '../content/i18n';
+import { clubCsv, pandasSteps } from '../../content/club-events';
+import type { Language } from '../../content/i18n';
 import { DataTable } from './DataTable';
 
 export function PandasLab({ language }: { language: Language }) {

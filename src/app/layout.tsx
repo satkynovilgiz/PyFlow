@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
-import './style.css';
-import './walkthrough.css';
-import './notebook.css';
-import './pyflow.css';
+import '../styles/library.css';
+import '../styles/walkthrough.css';
+import '../styles/notebook.css';
+import '../styles/exercises.css';
 
 // The build drops external @import rules from CSS, so the fonts are linked here.
 const fonts = 'https://fonts.googleapis.com/css2?' + [

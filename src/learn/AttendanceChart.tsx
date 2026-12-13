@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { attendanceSummary, hasAttendance, clubEvents, largeMeeting } from '../content/club-events';
-import type { Language } from '../content/i18n';
+import { attendanceSummary, hasAttendance, clubEvents, largeMeeting } from '../../content/club-events';
+import type { Language } from '../../content/i18n';
 import { DataTable } from './DataTable';
 
 const positions = clubEvents.filter(hasAttendance);

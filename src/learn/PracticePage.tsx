@@ -2,9 +2,9 @@
 
 import { useState } from 'react';
 import { Check, Square } from 'lucide-react';
-import type { Exercise } from '../content/exercises';
-import type { Walkthrough } from '../content/walkthroughs';
-import { translate, type Language } from '../content/i18n';
+import type { Exercise } from '../../content/exercises';
+import type { Walkthrough } from '../../content/walkthroughs';
+import { translate, type Language } from '../../content/i18n';
 import { Playground } from './Playground';
 import { askPython, stopPython, type PythonReply } from './python-runner';
 

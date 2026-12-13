@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { expenseCases } from '../content/expense-route';
-import type { Language } from '../content/i18n';
+import { expenseCases } from '../../content/expense-route';
+import type { Language } from '../../content/i18n';
 import { Playground } from './Playground';
 
 export function ExpensePractice({ language, draft, update }: { language: Language; draft: string; update: (code: string) => void }) {

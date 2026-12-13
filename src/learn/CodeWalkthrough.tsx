@@ -2,8 +2,8 @@
 
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { ChevronLeft, ChevronRight, Pause, Play, SkipBack } from 'lucide-react';
-import type { Frame, Walkthrough } from '../content/walkthroughs/types';
-import type { Language } from '../content/i18n';
+import type { Frame, Walkthrough } from '../../content/walkthroughs/types';
+import type { Language } from '../../content/i18n';
 import { highlightLines } from './highlight';
 import { Scene } from './WalkthroughScene';
 

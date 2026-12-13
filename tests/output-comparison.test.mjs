@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { compareOutput, visibleOutput } from '../app/output-comparison.ts';
+import { compareOutput, visibleOutput } from '../src/learn/output-comparison.ts';
 
 test('finds meaningful spaces, tabs, and breaks', () => {
   assert.deepEqual(compareOutput('Hi there', 'Hi  there\n'), { line: 1, column: 4, predicted: 't', printed: '␠' });

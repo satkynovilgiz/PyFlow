@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { returnExamples } from '../content/return-examples';
-import type { Language } from '../content/i18n';
+import { returnExamples } from '../../content/return-examples';
+import type { Language } from '../../content/i18n';
 
 export function ReturnPicture({ language }: { language: Language }) {
   const ru = language === 'ru';

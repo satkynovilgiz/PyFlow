@@ -1,4 +1,4 @@
-import type { Frame, SceneItem, Text, Walkthrough } from '../content/walkthroughs/types.ts';
+import type { Frame, SceneItem, Text, Walkthrough } from '../../content/walkthroughs/types.ts';
 
 export type TraceValue = { type: string; items?: string[]; more?: boolean; repr?: string };
 export type TraceStep = { line: number | null; func: string; vars: Record<string, TraceValue>; stdout: string; end?: boolean };

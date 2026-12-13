@@ -1,5 +1,5 @@
-import { attendanceExperiment } from '../content/attendance-model';
-import type { Language } from '../content/i18n';
+import { attendanceExperiment } from '../../content/attendance-model';
+import type { Language } from '../../content/i18n';
 import { DataTable } from './DataTable';
 
 const experiment = attendanceExperiment();

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { canTrace, traceWalkthrough } from '../app/trace-frames.ts';
+import { canTrace, traceWalkthrough } from '../src/learn/trace-frames.ts';
 
 const number = repr => ({ type: 'int', repr });
 const step = (line, vars, stdout = '', extra = {}) => ({ line, func: '<module>', vars, stdout, ...extra });

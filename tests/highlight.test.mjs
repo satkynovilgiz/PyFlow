@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { highlight, highlightLines } from '../app/highlight.ts';
+import { highlight, highlightLines } from '../src/learn/highlight.ts';
 
 const types = code => highlight(code).filter(token => token.type).map(token => [token.text, token.type]);
 

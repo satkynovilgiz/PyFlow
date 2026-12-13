@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { logLines, nextLogMatch } from '../content/lessons';
-import type { Language } from '../content/i18n';
+import { logLines, nextLogMatch } from '../../content/lessons';
+import type { Language } from '../../content/i18n';
 
 const initial = { start: 0, end: 0, value: undefined as string | undefined, requests: 0 };
 

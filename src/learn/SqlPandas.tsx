@@ -1,5 +1,5 @@
-import { attendanceQuery, pandasQuery, rankedEventTypes } from '../content/sql-pandas';
-import type { Language } from '../content/i18n';
+import { attendanceQuery, pandasQuery, rankedEventTypes } from '../../content/sql-pandas';
+import type { Language } from '../../content/i18n';
 import { DataTable } from './DataTable';
 
 export function SqlPandas({ language }: { language: Language }) {
