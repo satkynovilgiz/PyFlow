@@ -40,14 +40,14 @@ export function NoteCard({ card }: { card: NoteCardData }) {
   const error = state.phase === 'done' ? problem(state.result) : null;
 
   return (
-    <article className="rounded-md border border-l-4 border-dashed border-[#9fb7d9] bg-[#fffdf6] p-3 [border-left-color:#3b5ba5] [border-left-style:solid] sm:p-4">
+    <article className="break-inside-avoid rounded-md border border-l-4 border-dashed border-[#9fb7d9] bg-[#fffdf6] p-3 [border-left-color:#3b5ba5] [border-left-style:solid] sm:p-4">
       <div className="flex items-start justify-between gap-3">
         <h3 className="font-serif text-lg font-semibold italic">{card.title}</h3>
         <button
           type="button"
           onClick={() => (busy ? stop() : void run(card.code))}
           aria-label={`${busy ? 'Stop' : 'Run'} ${card.title}`}
-          className="h-9 shrink-0 rounded-md border border-[#3b5ba5] px-3 text-sm font-medium text-[#3b5ba5] transition-colors hover:bg-[#3b5ba5] hover:text-white"
+          className="h-9 shrink-0 rounded-md border border-[#3b5ba5] px-3 text-sm font-medium text-[#3b5ba5] transition-colors hover:bg-[#3b5ba5] hover:text-white print:hidden"
         >
           {busy ? '■ Stop' : '▶ Run'}
         </button>

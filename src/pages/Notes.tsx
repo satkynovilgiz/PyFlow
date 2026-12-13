@@ -41,15 +41,15 @@ function Carousel({ topic }: { topic: NoteTopic }) {
         ref={scroller}
         data-testid="carousel"
         onScroll={(event) => setPage(Math.round(event.currentTarget.scrollLeft / event.currentTarget.clientWidth))}
-        className="flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden print:block print:overflow-visible"
       >
         {Array.from({ length: count }, (_, p) => (
-          <div key={p} role="group" aria-label={`Page ${p + 1} of ${count}`} inert={p !== page} className="w-full shrink-0 snap-start snap-always space-y-5 px-px">
+          <div key={p} role="group" aria-label={`Page ${p + 1} of ${count}`} inert={p !== page} className="w-full shrink-0 snap-start snap-always space-y-5 px-px print:mb-5">
             {topic.cards.slice(p * cardsPerPage, (p + 1) * cardsPerPage).map((card) => <NoteCard key={card.title} card={card} />)}
           </div>
         ))}
       </div>
-      <div className="mt-4 flex items-center justify-center gap-1">
+      <div className="mt-4 flex items-center justify-center gap-1 print:hidden">
         <button type="button" aria-label="Previous page" disabled={page === 0} onClick={() => goTo(page - 1)} className={arrow}>‹</button>
         {Array.from({ length: count }, (_, p) => (
           <button key={p} type="button" aria-label={`Page ${p + 1}`} aria-current={p === page ? 'page' : undefined} onClick={() => goTo(p)} className="flex size-8 items-center justify-center">
@@ -69,7 +69,7 @@ export function NotesPage() {
   if (!topic) return <NotFound />;
 
   return (
-    <div className="paper min-h-dvh text-[#2b2b2b]">
+    <div className="paper min-h-dvh print:[print-color-adjust:exact] text-[#2b2b2b]">
       <title>{`${topic.name} | PyFlow`}</title>
       <a href="#content" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-dot focus:px-4 focus:py-2 focus:text-page">Skip to content</a>
       <div className="mx-auto max-w-[960px] pr-3 pb-12 pl-9 sm:pr-6 sm:pl-16">
@@ -77,7 +77,7 @@ export function NotesPage() {
           <span>Python Handwritten Notes</span>
           <Link to="/" aria-label="PyFlow home" className="text-[#c62828] italic">PyFlow</Link>
         </header>
-        <nav aria-label="Topics" className="flex flex-wrap gap-x-5 font-note">
+        <nav aria-label="Topics" className="flex flex-wrap gap-x-5 font-note print:hidden">
           {notes.map((item) => (
             <Link
               key={item.id}
