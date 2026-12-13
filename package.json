@@ -1,32 +1,33 @@
 {
   "name": "pyflow",
-  "version": "1.0.0",
-  "description": "Learn Python by watching it run",
-  "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "check:content": "node --experimental-strip-types scripts/check-content.mjs",
-    "test:lessons": "node --experimental-strip-types --test tests/*.test.mjs",
-    "test:projects": "python3 -m unittest discover -s tests && python3 public/projects/spending/test_report.py",
-    "test:browser": "playwright test",
-    "test:data": "node --experimental-strip-types --test tests/*.data.mjs"
-  },
-  "type": "module",
-  "dependencies": {
-    "lucide-react": "0.460.0",
-    "next": "16.4.6",
-    "react": "19.2.3",
-    "react-dom": "19.2.3",
-    "three": "^0.187.0"
-  },
   "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "check": "node scripts/check-content.mjs"
+  },
+  "dependencies": {
+    "@codemirror/lang-python": "^6.2.1",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/view": "^6.44.3",
+    "@lezer/highlight": "^1.2.5",
+    "@uiw/react-codemirror": "^4.25.14",
+    "framer-motion": "^15.0.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router": "^7.18.7"
+  },
   "devDependencies": {
-    "@playwright/test": "^1.65.1",
-    "@types/node": "^26.6.11",
+    "@tailwindcss/vite": "^4.3.5",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "@types/three": "^0.187.0",
-    "typescript": "^7.0.2"
+    "@vitejs/plugin-react": "^6.3.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2"
   }
 }

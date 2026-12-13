@@ -1,0 +1,86 @@
+import { useEffect, useRef, useState } from 'react';
+import { Link, useParams } from 'react-router';
+import { NoteCard } from '../components/NoteCard';
+import { findTopic, notes } from '../notes';
+import type { NoteTopic } from '../notes/types';
+import { NotFound } from './NotFound';
+
+const cardsPerPage = 2;
+
+function Carousel({ topic }: { topic: NoteTopic }) {
+  const scroller = useRef<HTMLDivElement>(null);
+  const [page, setPage] = useState(0);
+  const count = Math.ceil(topic.cards.length / cardsPerPage);
+
+  const goTo = (next: number) => {
+    const element = scroller.current;
+    if (!element) return;
+    const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    element.scrollTo({ left: next * element.clientWidth, behavior: smooth ? 'smooth' : 'auto' });
+  };
+
+  const arrow = 'flex size-11 items-center justify-center rounded-full text-2xl text-[#3b5ba5] transition-colors enabled:hover:bg-[#3b5ba5]/10 disabled:opacity-30';
+
+  return (
+    <section aria-label={`${topic.name} pages`}>
+      <div
+        ref={scroller}
+        data-testid="carousel"
+        onScroll={(event) => setPage(Math.round(event.currentTarget.scrollLeft / event.currentTarget.clientWidth))}
+        className="flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        {Array.from({ length: count }, (_, p) => (
+          <div key={p} role="group" aria-label={`Page ${p + 1} of ${count}`} inert={p !== page} className="w-full shrink-0 snap-start snap-always space-y-5 px-px">
+            {topic.cards.slice(p * cardsPerPage, (p + 1) * cardsPerPage).map((card) => <NoteCard key={card.title} card={card} />)}
+          </div>
+        ))}
+      </div>
+      <div className="mt-4 flex items-center justify-center gap-1">
+        <button type="button" aria-label="Previous page" disabled={page === 0} onClick={() => goTo(page - 1)} className={arrow}>‹</button>
+        {Array.from({ length: count }, (_, p) => (
+          <button key={p} type="button" aria-label={`Page ${p + 1}`} aria-current={p === page ? 'page' : undefined} onClick={() => goTo(p)} className="flex size-8 items-center justify-center">
+            <span className={`size-2.5 rounded-full transition-colors ${p === page ? 'bg-[#e57373]' : 'bg-[#9fb7d9]'}`} />
+          </button>
+        ))}
+        <button type="button" aria-label="Next page" disabled={page === count - 1} onClick={() => goTo(page + 1)} className={arrow}>›</button>
+      </div>
+    </section>
+  );
+}
+
+export function NotesPage() {
+  const topic = findTopic(useParams().topic);
+  const id = topic?.id;
+  useEffect(() => { window.scrollTo(0, 0); }, [id]);
+  if (!topic) return <NotFound />;
+
+  return (
+    <div className="paper min-h-dvh text-[#2b2b2b]">
+      <title>{`${topic.name} | PyFlow`}</title>
+      <div className="mx-auto max-w-[960px] pr-3 pb-12 pl-9 sm:pr-6 sm:pl-16">
+        <header className="flex items-center justify-between gap-3 py-3 font-hand text-xl font-bold sm:text-2xl">
+          <span>Python Handwritten Notes</span>
+          <Link to="/" aria-label="PyFlow home" className="text-[#c62828] italic">PyFlow</Link>
+        </header>
+        <nav aria-label="Topics" className="flex flex-wrap gap-x-5 font-note">
+          {notes.map((item) => (
+            <Link
+              key={item.id}
+              to={`/notes/${item.id}`}
+              aria-current={item.id === id ? 'page' : undefined}
+              className={`py-2 ${item.id === id ? 'font-bold text-[#3b5ba5]' : 'text-[#5c5c5c] hover:text-[#3b5ba5]'}`}
+            >
+              {item.name}
+            </Link>
+          ))}
+        </nav>
+        <main>
+          <h1 className="my-5 font-hand text-4xl font-bold">
+            <span className="border-b-[3px] border-[#3b5ba5] bg-[#fff59d] box-decoration-clone px-2">{topic.heading}</span>
+          </h1>
+          <Carousel key={topic.id} topic={topic} />
+        </main>
+      </div>
+    </div>
+  );
+}

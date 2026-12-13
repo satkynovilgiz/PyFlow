@@ -1,13 +1,5 @@
-node_modules/
-.next/
-out/
-.DS_Store
-
-next-env.d.ts
+node_modules
+dist
+*.log
 *.tsbuildinfo
-python-study-history*.json
-__pycache__/
-*.sqlite3
-
-playwright-report/
-test-results/
+.vite

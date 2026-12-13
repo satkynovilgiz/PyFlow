@@ -1,0 +1,60 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  --font-hand: "Caveat", cursive;
+  --font-note: "Kalam", cursive;
+
+  --color-page: #0b0f17;
+  --color-panel: #0f1420;
+  --color-line: #1e2533;
+  --color-ink: #e6e6e6;
+  --color-muted: #8a93a6;
+  --color-gutter: #4b5263;
+  --color-running: #3a3f2a;
+  --color-keyword: #ff8c6b;
+  --color-call: #6cb6ff;
+  --color-dot: #4a9eff;
+  --color-active: #e5d97a;
+  --color-active-bg: #3d3b1f;
+  --color-kept: #4caf50;
+  --color-kept-bg: #1f3a24;
+  --color-kept-ink: #8be28b;
+  --color-box: #151b27;
+  --color-box-line: #2e3646;
+  --color-badge: #f0a040;
+  --color-badge-bg: #3a2a12;
+  --color-badge-line: #6b4a1a;
+  --color-error: #ff7b7b;
+}
+
+@layer base {
+  html { color-scheme: dark; }
+  body {
+    background: var(--color-page);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+  }
+  /* Show == as two characters, the way it is typed. */
+  code, pre, .font-mono, .cm-content { font-variant-ligatures: none; }
+  button:not(:disabled) { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--color-dot); outline-offset: 2px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { transition-duration: 0.01ms !important; }
+}
+
+/* Ruled paper for the notes pages. The margin line moves left on phones to leave room for the text. */
+.paper {
+  --margin: 24px;
+  color-scheme: light;
+  background:
+    linear-gradient(#e57373, #e57373) var(--margin) 0 / 1px 100% no-repeat,
+    repeating-linear-gradient(transparent 0 27px, #e8e1cf 27px 28px),
+    #fdf8ec;
+}
+@media (min-width: 40rem) {
+  .paper { --margin: 48px; }
+}

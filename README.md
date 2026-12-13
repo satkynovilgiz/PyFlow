@@ -1,75 +1,45 @@
 # PyFlow
 
-PyFlow (formerly Python in Plain Sight) is a personal Python study website built with Next.js App Router and TypeScript. The English and Russian lessons, reference notes, and guided projects are bundled with the site.
+Learn Python by watching it run. Each lesson plays a short program one step at a time, then lets you edit and run it in the browser. There is no backend: Python runs in a Web Worker with Pyodide, and progress is saved in localStorage.
 
-## What is inside
+## Setup
 
-- **Watch it run** (`#watch/<id>`, and inside the matching lessons): 11 animated walkthroughs with play, speed, scrubber and arrow-key controls.
-- **Step through** next to Run in every editor: traces your own code line by line, up to 800 steps. It is off for programs that import NumPy, pandas or SQLite.
-- **Practice** (`#practice/<id>`): 23 exercises checked by hidden tests in the browser, with a 5-second limit.
-- **Handwritten notes** (`#notes/<id>`): runnable cards, including star patterns, string methods and list methods. They also print cleanly.
-
-The site was renamed from Python in Plain Sight. The browser storage keys keep the old name so existing study history still loads.
-
-## Run locally
-
-Use Node.js 20.9 or newer.
+You need Node.js 22 or newer.
 
 ```sh
-npm ci
+npm install
 npm run dev
 ```
 
-Open http://localhost:3000. Use `npm run build` followed by `npm start` to run the production build.
+Open http://localhost:5173. `npm run build` type-checks the code and writes the site to `dist/`.
 
-The browser editor loads Pyodide into a Web Worker on the first run. The runtime CDN and Harvard’s tutorial players require internet access. Written lessons, notes, and example source remain available if a player cannot load.
+The first time you press Run, Pyodide is downloaded from jsDelivr, so that needs an internet connection. The host must serve `index.html` for unknown paths, because pages like `/lesson/list-comprehensions` are handled in the browser.
 
-The EN / RU switch remembers your choice in the browser. Both languages share the same lesson links and study history, including bookmarks, code drafts, and personal notes. Export or import it from the footer. Keep exported study files outside the repository.
+## Add a lesson
 
-The list illustration loads WebGL when it comes into view. If WebGL is unavailable, an HTML diagram keeps the labels and controls available.
+1. Create `src/lessons/<name>.ts` and export a `Lesson`. The types, with notes on each field, are in `src/lessons/types.ts`, and `list-comprehensions.ts` is a full example.
+2. Write `steps`, one object per moment in the animation: the code `line` to highlight (starting at 1), the `rows` of boxes, and a `caption`. `expressions`, `vars`, `printed` and `markers` are optional.
+3. Add the lesson to the list in `src/lessons/index.ts`. The home page and the `/lesson/<id>` page pick it up from there.
 
-## Verify the course
+How steps animate:
 
-Use Node.js 22.6 or newer for the TypeScript content checks, and make sure `python3` is on your path. The Playwright suite uses desktop Chromium and WebKit with an iPhone 11 profile. Its real Pyodide run needs internet access.
+- A box keeps its place while its `id` stays the same. A new `id` fades in.
+- A new box with state `kept` flies out of the last expression when that expression is also `kept`.
+- A box with `from` flies out of the box with that id instead.
+- `heading` is the large expression at the top, and `columns` draws rows as pairs with a yellow frame around the active one.
+- Expressions are drawn above the last row, so put the result row last.
+- The panel reserves room for the largest step, so it does not change size while playing.
 
-The following commands passed for this update:
+## Add an exercise or a note
 
-```sh
-npm run check:content
-npm run test:lessons
-npm run test:projects
-npm run build
-npx playwright install chromium webkit
-npm run test:browser
-```
+Exercises are part of their lesson, in `exercises`. Each one needs an id that no other exercise uses, and its page is `/practice/<id>`. Both sides of a test are Python expressions that are compared with `==`. All the tests run in order against one run of the learner's code.
 
-The browser tests start and stop a production server on port 3210. They use isolated browser storage and a sample note and draft.
+Notes are in `src/notes/`, one file per topic. Add new topics to the list in `src/notes/index.ts`. Cards are shown two to a page.
 
-On Windows, one validation test is skipped unless you may create symlinks.
-
-`test:lessons` runs every walkthrough, note card and exercise solution with `python3` and compares the result with what the site shows.
-
-## Add a walkthrough
-
-1. Create `content/walkthroughs/<name>.ts` and export a `Walkthrough`. Copy `any-all.ts` for a short example. The types are in `types.ts`.
-2. Set `lesson` to an existing lesson ID, `code` to the program, and `output` to exactly what Python prints.
-3. Write one frame per step: the active `line`, the `scene` to draw, and a `caption` in English and Russian. Give a cell an `id` to animate it between frames, and set `result` on a box to make that cell pop out of it.
-4. Add it to the list in `content/walkthroughs.ts`, and add at least two exercises under the same ID in `content/exercises.ts`.
-5. Run `npm run check:content` and `npm run test:lessons`.
-
-To add note cards, edit a file in `content/notes/` and register new pages in `content/note-cards.ts`.
-
-### Data lessons and capstone
-
-NumPy, pandas, and SQLite examples use the site’s Python worker. The first run downloads the required packages. The capstone notebook and plotting script run locally from their download folder.
-
-To reproduce the local data and notebook checks:
+## Check the content
 
 ```sh
-python3 -m venv /tmp/pips-data-lab
-/tmp/pips-data-lab/bin/python -m pip install -r public/projects/capstone/requirements.txt
-PIPS_DATA_PYTHON=/tmp/pips-data-lab/bin/python npm run test:data
-/tmp/pips-data-lab/bin/python tests/verify_capstone.py
+npm run check
 ```
 
-The data checks compare actual library output with the lessons. The capstone check runs both downloaded scripts and notebooks, then checks the cleaned data, chronological holdout, errors, chart, and recommendation.
+This needs Python 3.9 or newer. It runs every lesson, exercise solution and note with real Python and reports anything that differs from what the site shows.
