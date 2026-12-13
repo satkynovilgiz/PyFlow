@@ -8,6 +8,7 @@ import { notes } from './notes';
 
 const LessonPage = lazy(() => import('./pages/Lesson').then((page) => ({ default: page.LessonPage })));
 const NotesPage = lazy(() => import('./pages/Notes').then((page) => ({ default: page.NotesPage })));
+const PracticeListPage = lazy(() => import('./pages/PracticeList').then((page) => ({ default: page.PracticeListPage })));
 const PracticePage = lazy(() => import('./pages/Practice').then((page) => ({ default: page.PracticePage })));
 
 const root = document.getElementById('root');
@@ -22,6 +23,7 @@ createRoot(root).render(
           <Route path="/lesson/:id" element={<LessonPage />} />
           <Route path="/notes" element={<Navigate to={`/notes/${notes[0]?.id}`} replace />} />
           <Route path="/notes/:topic" element={<NotesPage />} />
+          <Route path="/practice" element={<PracticeListPage />} />
           <Route path="/practice/:id" element={<PracticePage />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
