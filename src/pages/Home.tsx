@@ -1,8 +1,24 @@
+import { useState } from 'react';
 import { Link } from 'react-router';
 import { Page } from '../components/Page';
 import { lessons } from '../lessons';
 import { notes } from '../notes';
-import { useProgress } from '../lib/progress';
+import { resetProgress, useProgress } from '../lib/progress';
+
+function ResetProgress() {
+  const [asking, setAsking] = useState(false);
+  const button = 'h-11 rounded-lg px-3 font-medium';
+  if (!asking) {
+    return <button type="button" onClick={() => setAsking(true)} className={`${button} -ml-3 text-muted hover:text-ink`}>Reset progress</button>;
+  }
+  return (
+    <div role="group" aria-label="Reset progress" className="flex flex-wrap items-center gap-2">
+      <span>Delete all progress and saved code in this browser?</span>
+      <button type="button" autoFocus onClick={() => setAsking(false)} className={`${button} border border-line hover:bg-box`}>Keep it</button>
+      <button type="button" onClick={() => { resetProgress(); setAsking(false); }} className={`${button} text-error hover:bg-error/10`}>Delete</button>
+    </div>
+  );
+}
 
 export function Home() {
   const progress = useProgress();
@@ -59,6 +75,8 @@ export function Home() {
           </li>
         ))}
       </ul>
+
+      {(progress.lessons.length > 0 || progress.exercises.length > 0) && <div className="mt-14 text-sm"><ResetProgress /></div>}
     </Page>
   );
 }
