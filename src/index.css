@@ -58,3 +58,26 @@
 @media (min-width: 40rem) {
   .paper { --margin: 48px; }
 }
+
+/* The thin step bar under the visualizer. The input is taller than the line so it is easy to grab. */
+.scrubber {
+  appearance: none;
+  height: 28px;
+  min-width: 0;
+  cursor: pointer;
+  background: linear-gradient(to right, var(--color-dot) var(--filled), var(--color-line) var(--filled)) center / 100% 4px no-repeat;
+}
+.scrubber::-webkit-slider-thumb {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--color-dot);
+}
+.scrubber::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: none;
+  border-radius: 50%;
+  background: var(--color-dot);
+}

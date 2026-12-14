@@ -90,5 +90,18 @@ export const whileLoops: Lesson = {
       hint: 'break when n is 0, and continue when n is below 0. Both go before the addition.',
       solution: 'def add_until_zero(nums):\n    total = 0\n    for n in nums:\n        if n == 0:\n            break\n        if n < 0:\n            continue\n        total += n\n    return total\n',
     },
+    {
+      id: 'collatz',
+      title: 'Down to one',
+      prompt: 'Start with n. If it is even, halve it. If it is odd, multiply it by 3 and add 1. Write path(n) so it returns a list of every value, from n to 1.',
+      starter: 'def path(n):\n    values = [n]\n    # keep going until n is 1\n    return values\n',
+      tests: [
+        { call: 'path(6)', expected: '[6, 3, 10, 5, 16, 8, 4, 2, 1]' },
+        { call: 'path(1)', expected: '[1]' },
+        { call: 'path(8)', expected: '[8, 4, 2, 1]' },
+      ],
+      hint: 'Use // to halve, so the numbers stay whole. Append n at the end of every turn.',
+      solution: 'def path(n):\n    values = [n]\n    while n != 1:\n        n = n // 2 if n % 2 == 0 else 3 * n + 1\n        values.append(n)\n    return values\n',
+    },
   ],
 };

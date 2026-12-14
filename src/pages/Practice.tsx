@@ -71,7 +71,7 @@ function ExerciseView({ lesson, exercise }: { lesson: Lesson; exercise: Exercise
       <h1 className="mt-6 text-3xl font-bold tracking-tight">{exercise.title}</h1>
       <p className="mt-3 mb-6 max-w-[68ch] leading-7">{exercise.prompt}</p>
 
-      <Playground initialCode={exercise.starter} tests={exercise.tests} onRunStart={() => setResults([])} onSubmitted={submitted}>
+      <Playground id={exercise.id} initialCode={exercise.starter} tests={exercise.tests} onRunStart={() => setResults([])} onSubmitted={submitted}>
         {results.length > 0 && <Results results={results} />}
       </Playground>
 

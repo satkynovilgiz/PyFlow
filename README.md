@@ -36,10 +36,17 @@ Exercises are part of their lesson, in `exercises`. Each one needs an id that no
 
 Notes are in `src/notes/`, one file per topic. Add new topics to the list in `src/notes/index.ts`. Cards are shown two to a page.
 
-## Check the content
+## Check your changes
 
 ```sh
-npm run check
+npm run check         # runs every lesson, solution and note with real Python (3.9 or newer)
+npm test              # unit tests
+npx playwright install chromium webkit
+npm run test:browser  # every page in desktop Chromium and iPhone WebKit
 ```
 
-This needs Python 3.9 or newer. It runs every lesson, exercise solution and note with real Python and reports anything that differs from what the site shows.
+The browser tests build the site first. They need an internet connection, because Python is loaded from jsDelivr.
+
+## Deploy
+
+`vercel.json` and `public/_redirects` set up Vercel and Netlify, so links such as `/lesson/slicing` open directly. On another host, serve `dist/` and send unknown paths to `index.html`.

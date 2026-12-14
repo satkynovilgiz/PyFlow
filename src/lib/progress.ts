@@ -54,4 +54,17 @@ function subscribe(listener: () => void) {
   };
 }
 
+/** Forget finished lessons, solved exercises and saved code. */
+export function resetProgress() {
+  current = empty;
+  try {
+    Object.keys(localStorage)
+      .filter((name) => name === key || name.startsWith('pyflow-draft:'))
+      .forEach((name) => localStorage.removeItem(name));
+  } catch {
+    // Nothing was saved.
+  }
+  listeners.forEach((listener) => listener());
+}
+
 export const useProgress = () => useSyncExternalStore(subscribe, () => current);

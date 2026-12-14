@@ -1,8 +1,8 @@
 import { MotionConfig } from 'framer-motion';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useState, type CSSProperties } from 'react';
 import type { Lesson } from '../lessons/types';
 import { CodePane } from './CodePane';
-import { Controls, type Speed } from './Controls';
+import { Controls, loadSpeed, saveSpeed, type Speed } from './Controls';
 import { PythonBadge } from './PythonBadge';
 import { VizPane } from './VizPane';
 
@@ -16,7 +16,7 @@ export function Visualizer({ lesson, onFinish }: Props) {
   const last = steps.length - 1;
   const [position, setPosition] = useState({ index: 0, forward: false });
   const [playing, setPlaying] = useState(false);
-  const [speed, setSpeed] = useState<Speed>(1);
+  const [speed, setSpeed] = useState<Speed>(loadSpeed);
   const { index, forward } = position;
 
   const move = useCallback((by: 1 | -1) => {
@@ -36,6 +36,11 @@ export function Visualizer({ lesson, onFinish }: Props) {
     setPosition({ index: 0, forward: false });
   };
 
+  const jump = (to: number) => {
+    setPlaying(false);
+    setPosition({ index: to, forward: to === index + 1 });
+  };
+
   const toggle = useCallback(() => {
     if (!playing && index === last) setPosition({ index: 0, forward: false });
     setPlaying(!playing);
@@ -51,11 +56,19 @@ export function Visualizer({ lesson, onFinish }: Props) {
     return () => clearTimeout(timer);
   }, [playing, index, last, speed, move]);
 
+  // Do not play on while nobody is looking.
+  useEffect(() => {
+    const onHide = () => { if (document.hidden) setPlaying(false); };
+    document.addEventListener('visibilitychange', onHide);
+    return () => document.removeEventListener('visibilitychange', onHide);
+  }, []);
+
   useEffect(() => {
     if (index === last) onFinish?.();
   }, [index, last, onFinish]);
 
-  useEffect(() => {
+  // A layout effect, so the keys already work when the lesson first appears.
+  useLayoutEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.ctrlKey || event.metaKey || event.altKey) return;
       const target = event.target instanceof Element ? event.target : null;
@@ -100,25 +113,23 @@ export function Visualizer({ lesson, onFinish }: Props) {
         onPrev={() => step(-1)}
         onToggle={toggle}
         onNext={() => step(1)}
-        onSpeed={setSpeed}
+        onSpeed={(next) => { setSpeed(next); saveSpeed(next); }}
       />
 
       <div className="mt-4 flex items-center gap-3">
-        <div
-          role="progressbar"
+        <input
+          type="range"
           aria-label="Lesson step"
-          aria-valuemin={1}
-          aria-valuemax={steps.length}
-          aria-valuenow={index + 1}
-          className="h-1 flex-1 overflow-hidden rounded-full bg-line"
-        >
-          <div
-            className="h-full origin-left rounded-full bg-dot transition-transform duration-300"
-            style={{ transform: `scaleX(${(index + 1) / steps.length})` }}
-          />
-        </div>
+          min={1}
+          max={steps.length}
+          value={index + 1}
+          onChange={(event) => jump(Number(event.target.value) - 1)}
+          className="scrubber flex-1"
+          style={{ '--filled': `${last ? (index / last) * 100 : 100}%` } as CSSProperties}
+        />
         <span className="font-mono text-xs text-muted tabular-nums">{index + 1} / {steps.length}</span>
       </div>
+      <p className="mt-1 hidden text-xs text-muted [@media(hover:hover)]:block">Keyboard: Space to play or pause, ← and → to step</p>
     </section>
   );
 }

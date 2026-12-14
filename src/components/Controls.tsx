@@ -3,6 +3,25 @@ import type { ReactNode } from 'react';
 export const speeds = [0.5, 1, 2] as const;
 export type Speed = (typeof speeds)[number];
 
+const speedKey = 'pyflow-speed';
+
+export function loadSpeed(): Speed {
+  try {
+    const saved = Number(localStorage.getItem(speedKey));
+    return speeds.find((speed) => speed === saved) ?? 1;
+  } catch {
+    return 1;
+  }
+}
+
+export function saveSpeed(speed: Speed) {
+  try {
+    localStorage.setItem(speedKey, String(speed));
+  } catch {
+    // Storage is blocked, so the choice lasts for this lesson only.
+  }
+}
+
 type Props = {
   playing: boolean;
   atStart: boolean;
