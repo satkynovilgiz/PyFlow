@@ -3,7 +3,7 @@ import type { NoteTopic } from './types';
 export const formatting: NoteTopic = {
   id: 'formatting',
   name: 'Formatting',
-  heading: '6. Formatting with f-strings',
+  heading: '6. Formatting',
   cards: [
     {
       title: '1. Decimal Places',
