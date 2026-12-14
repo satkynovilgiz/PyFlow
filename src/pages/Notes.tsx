@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { NoteCard } from '../components/NoteCard';
 import { findTopic, notes } from '../notes';
@@ -10,16 +10,34 @@ const cardsPerPage = 2;
 function Carousel({ topic }: { topic: NoteTopic }) {
   const scroller = useRef<HTMLDivElement>(null);
   const [page, setPage] = useState(0);
+  // The page a button or key asked for, until the slide gets there.
+  const target = useRef<number | null>(null);
+  const settle = useRef<number | undefined>(undefined);
   const count = Math.ceil(topic.cards.length / cardsPerPage);
 
   const goTo = (next: number) => {
     const element = scroller.current;
     if (!element) return;
+    target.current = next;
     const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     element.scrollTo({ left: next * element.clientWidth, behavior: smooth ? 'smooth' : 'auto' });
   };
 
-  useEffect(() => {
+  const onScroll = () => {
+    const element = scroller.current;
+    if (!element) return;
+    setPage(Math.round(element.scrollLeft / element.clientWidth));
+    // A layout change during the slide, such as a font loading, can snap it back. Finish the move if so.
+    window.clearTimeout(settle.current);
+    settle.current = window.setTimeout(() => {
+      if (target.current !== null) element.scrollTo({ left: target.current * element.clientWidth, behavior: 'instant' });
+      target.current = null;
+    }, 150);
+  };
+  const cancelTarget = () => { target.current = null; };
+  useEffect(() => () => window.clearTimeout(settle.current), []);
+
+  useLayoutEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.ctrlKey || event.metaKey || event.altKey) return;
       // Inside a code box the arrows scroll the code.
@@ -40,7 +58,9 @@ function Carousel({ topic }: { topic: NoteTopic }) {
       <div
         ref={scroller}
         data-testid="carousel"
-        onScroll={(event) => setPage(Math.round(event.currentTarget.scrollLeft / event.currentTarget.clientWidth))}
+        onScroll={onScroll}
+        onTouchStart={cancelTarget}
+        onWheel={cancelTarget}
         className="flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden print:block print:overflow-visible"
       >
         {Array.from({ length: count }, (_, p) => (
