@@ -1,5 +1,5 @@
 import { MotionConfig } from 'framer-motion';
-import { useCallback, useEffect, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useState, type CSSProperties } from 'react';
 import type { Lesson } from '../lessons/types';
 import { CodePane } from './CodePane';
 import { Controls, loadSpeed, saveSpeed, type Speed } from './Controls';
@@ -67,7 +67,8 @@ export function Visualizer({ lesson, onFinish }: Props) {
     if (index === last) onFinish?.();
   }, [index, last, onFinish]);
 
-  useEffect(() => {
+  // A layout effect, so the keys already work when the lesson first appears.
+  useLayoutEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.ctrlKey || event.metaKey || event.altKey) return;
       const target = event.target instanceof Element ? event.target : null;
